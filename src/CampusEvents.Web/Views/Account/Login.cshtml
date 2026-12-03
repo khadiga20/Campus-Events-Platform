@@ -1,0 +1,153 @@
+﻿@model CampusEvents.Web.ViewModels.Authentication.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_AuthLayout";
+}
+
+<main class="login-page">
+
+    <header class="login-header">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <img src="~/images/campusconnect-logo.svg"
+                     alt="CampusConnect Logo" />
+            </div>
+            <span>CampusConnect</span>
+        </div>
+
+        <h1>Welcome Back!</h1>
+
+        <p>
+            Sign in to continue exploring campus
+            <br />
+            events.
+        </p>
+
+    </header>
+
+    <section class="login-card">
+
+        <form asp-controller="Account"
+              asp-action="Login"
+              method="post"
+              class="login-form">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-summary"></div>
+
+            <div class="login-field">
+
+                <div class="label-row">
+                    <label asp-for="UniversityEmail">
+                        University Email
+                    </label>
+                </div>
+
+                <div class="input-wrapper">
+                    <span class="input-icon">✉</span>
+
+                    <input asp-for="UniversityEmail"
+                           placeholder="alex@university.edu"
+                           autocomplete="email" />
+                </div>
+
+                <span asp-validation-for="UniversityEmail"
+                      class="field-error"></span>
+
+            </div>
+
+            <div class="login-field">
+
+                <label asp-for="Password">Password</label>
+
+                <div class="input-wrapper">
+                    <span class="input-icon">♙</span>
+
+                    <input asp-for="Password"
+                           id="loginPassword"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" />
+
+                    <button type="button"
+                            class="password-toggle"
+                            id="toggleLoginPassword">
+                        ◎
+                    </button>
+                </div>
+
+                <span asp-validation-for="Password"
+                      class="field-error"></span>
+
+            </div>
+
+            <div class="login-options">
+
+                <label class="remember-option">
+                    <input asp-for="RememberMe" />
+                    <span>Remember me</span>
+                </label>
+
+                <a asp-controller="Account"
+                   asp-action="ForgotPassword"
+                   class="forgot-link">
+                    Forgot Password?
+                </a>
+
+            </div>
+
+            <button type="submit" class="login-button">
+                Login <span>→</span>
+            </button>
+
+        </form>
+
+    </section>
+
+    <footer class="login-footer">
+
+        <div class="security-note">
+            <span class="security-icon">✓</span>
+            Single Sign-On Protected (SSO)
+        </div>
+
+        <p>
+            Don't have an account?
+            <a asp-controller="Account"
+               asp-action="Register">
+                Sign Up
+            </a>
+        </p>
+
+    </footer>
+
+</main>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const passwordInput =
+            document.getElementById("loginPassword");
+
+        const toggleButton =
+            document.getElementById("toggleLoginPassword");
+
+        toggleButton.addEventListener("click", function () {
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                this.textContent = "◉";
+            }
+            else {
+                passwordInput.type = "password";
+                this.textContent = "◎";
+            }
+
+        });
+    </script>
+}

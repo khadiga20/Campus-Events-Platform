@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "_AuthLayout";
+}
+
+<main class="signup-page">
+    <section class="signup-card" style="text-align:center">
+        <h1>Access Denied</h1>
+
+        <p>You don't have permission to access this page.</p>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="signup-button"
+           style="text-decoration:none">
+            Back to Home
+        </a>
+    </section>
+</main>

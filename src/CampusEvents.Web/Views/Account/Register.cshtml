@@ -1,0 +1,184 @@
+﻿@model CampusEvents.Web.ViewModels.Authentication.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = "_AuthLayout";
+}
+
+<main class="signup-page">
+
+    <header class="signup-header">
+        <div class="brand">
+            <div class="brand-icon">
+                <img src="~/images/campusconnect-logo.svg"
+                     alt="CampusConnect Logo" />
+            </div>
+            <span>CampusConnect</span>
+        </div>
+
+        <h1>Create Account</h1>
+        <p>Join CampusConnect and explore your<br class="mobile-break" /> university community.</p>
+    </header>
+
+
+    <section class="signup-card">
+
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post"
+              class="signup-form">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-summary"></div>
+
+            <div class="signup-field">
+                <label asp-for="FullName">Full Name</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">♙</span>
+                    <input asp-for="FullName"
+                           placeholder="Enter your full name"
+                           autocomplete="name" />
+                </div>
+                <span asp-validation-for="FullName" class="field-error"></span>
+            </div>
+
+            <div class="signup-field">
+                <div class="label-row">
+                    <label asp-for="UniversityEmail">University Email</label>
+                    
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-icon">✉</span>
+                    <input asp-for="UniversityEmail"
+                           placeholder="name@university.edu"
+                           autocomplete="email" />
+                </div>
+                <span asp-validation-for="UniversityEmail" class="field-error"></span>
+            </div>
+
+            <div class="signup-field">
+                <label asp-for="Password">Password</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">♙</span>
+                    <input asp-for="Password"
+                           id="passwordInput"
+                           placeholder="Create a strong password"
+                           autocomplete="new-password" />
+                    <button type="button" class="password-toggle"
+                            data-target="passwordInput">
+                        ◎
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <div class="signup-field">
+                <label asp-for="ConfirmPassword">Confirm Password</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">◴</span>
+                    <input asp-for="ConfirmPassword"
+                           id="confirmPasswordInput"
+                           placeholder="Confirm your password"
+                           autocomplete="new-password" />
+                    <button type="button" class="password-toggle"
+                            data-target="confirmPasswordInput">
+                        ◎
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            </div>
+
+            <div class="password-strength">
+                <div class="strength-bars">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <small>Good strength</small>
+            </div>
+
+            <div class="terms-group">
+                <input asp-for="AgreeToTerms" />
+                <label asp-for="AgreeToTerms">
+                    I agree to the <a href="#">Terms &amp; Conditions</a>
+                    and <a href="#">Campus Code of Conduct</a>.
+                </label>
+            </div>
+
+            <span asp-validation-for="AgreeToTerms" class="field-error"></span>
+
+            <button type="submit" class="signup-button">
+                Create Account <span>→</span>
+            </button>
+
+        </form>
+    </section>
+
+    <footer class="signup-footer">
+        <p>
+            Already have an account?
+            <a asp-controller="Account" asp-action="Login">Login</a>
+        </p>
+
+        <div class="security-note">
+            <span>◆</span>
+            University Identity SSO Encrypted
+        </div>
+    </footer>
+
+</main>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Show / Hide Password
+        document.querySelectorAll(".password-toggle").forEach(button => {
+            button.addEventListener("click", function () {
+                const input = document.getElementById(this.dataset.target);
+
+                if (input.type === "password") {
+                    input.type = "text";
+                    this.textContent = "◉";
+                } else {
+                    input.type = "password";
+                    this.textContent = "◎";
+                }
+            });
+        });
+
+        // Password Strength
+        const passwordInput = document.getElementById("passwordInput");
+        const strengthBars = document.querySelectorAll(".strength-bars span");
+        const strengthText = document.querySelector(".password-strength small");
+
+        passwordInput.addEventListener("input", function () {
+            const password = this.value;
+            let score = 0;
+
+            if (password.length >= 8) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+
+            strengthBars.forEach((bar, index) => {
+                bar.style.background =
+                    index < score ? "#3b9c75" : "#e8edf4";
+            });
+
+            const labels = [
+                "Too weak",
+                "Weak",
+                "Fair",
+                "Good",
+                "Strong"
+            ];
+
+            strengthText.textContent = labels[score];
+        });
+    </script>
+}
