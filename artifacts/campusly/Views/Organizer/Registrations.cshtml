@@ -1,0 +1,6 @@
+@model List<EventRegistration>
+@{ ViewData["Title"] = "Event registrations"; }
+<section class="page"><div class="container"><partial name="_ManagementNav" />
+    <header class="page-header"><span class="eyebrow">YOUR CAMPUS COMMUNITY</span><h1 class="page-title">Registrations</h1><p class="page-sub">@(User.IsInRole(Roles.Administrator) ? "All platform registrations." : "Students registered for your events only.")</p></header>
+    <partial name="_RegistrationTable" model="Model" />
+</div></section>

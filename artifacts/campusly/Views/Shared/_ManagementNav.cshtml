@@ -1,0 +1,76 @@
+<nav class="management-nav" aria-label="Dashboard navigation">
+
+    @* Overview *@
+    @if (User.IsInRole(Roles.Administrator))
+    {
+        <a asp-controller="Admin" asp-action="Index">
+            <i class="bi bi-grid"></i>
+            Overview
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-grid"></i>
+            Overview
+        </a>
+    }
+
+    @* Administrator Navigation *@
+    @if (User.IsInRole(Roles.Administrator))
+    {
+        <a asp-controller="Organizer" asp-action="Events">
+            All events
+        </a>
+
+        <a asp-controller="Organizer" asp-action="Registrations">
+            Registrations
+        </a>
+
+        <a asp-controller="Admin" asp-action="Moderation">
+            Event moderation
+        </a>
+
+        <a asp-controller="Admin" asp-action="Users">
+            Users
+        </a>
+
+        <a asp-controller="Admin" asp-action="Categories">
+            Categories
+        </a>
+    }
+
+    @* Organizer Navigation *@
+    else if (User.IsInRole(Roles.Organizer))
+    {
+        <a asp-controller="Organizer" asp-action="Events">
+            My events
+        </a>
+
+        <a asp-controller="Organizer" asp-action="Create">
+            Create event
+        </a>
+
+        <a asp-controller="Organizer" asp-action="Registrations">
+            Registrations
+        </a>
+    }
+
+    @* Student Navigation *@
+    else if (User.IsInRole(Roles.Student))
+    {
+        <a asp-controller="Dashboard" asp-action="Index" asp-fragment="registrations">
+            My registrations
+        </a>
+
+        <a asp-controller="Events" asp-action="Index">
+            Discover events
+        </a>
+    }
+
+    @* Shared Navigation *@
+    <a asp-controller="Account" asp-action="Profile">
+        Profile
+    </a>
+
+</nav>

@@ -1,0 +1,382 @@
+
+@using Campusly.Models
+@model ProfileViewModel
+
+@{
+    ViewData["Title"] = "Your Profile";
+
+    bool isAdmin = Model.Role == Roles.Administrator;
+    bool isOrganizer = Model.Role == Roles.Organizer;
+    bool isStudent = Model.Role == Roles.Student;
+
+    string accountLabel = isAdmin
+        ? "CAMPUSLY ADMINISTRATION"
+        : isOrganizer
+            ? "EVENT MANAGEMENT"
+            : "YOUR CAMPUSLY";
+
+    string roleLabel = isAdmin
+        ? "Administrator"
+        : isOrganizer
+            ? "Event Organizer"
+            : Model.Role;
+
+    bool hasErrors = !ViewData.ModelState.IsValid;
+
+    string DisplayValue(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "Not provided" : value;
+}
+
+<section class="page profile-page">
+    <div class="container">
+
+        <partial name="_ManagementNav" />
+
+        <header class="page-header">
+            <span class="eyebrow">@accountLabel</span>
+
+            <h1 class="page-title">
+                @(isAdmin ? "Your administration profile." : "Your personal space.")
+            </h1>
+
+            <p class="page-sub">
+                @(isAdmin
+                    ? "Manage your administrator account and personal information."
+                    : isOrganizer
+                        ? "Manage your organizer identity and account information."
+                        : "Make your Campusly profile reflect who you are.")
+            </p>
+        </header>
+
+        <form asp-action="Profile"
+              method="post"
+              enctype="multipart/form-data"
+              class="profile-form"
+              id="profileForm">
+
+            <div asp-validation-summary="All"
+                 class="validation-summary"></div>
+
+            <!-- Profile Header -->
+            <section class="profile-hero card">
+
+                <div class="profile-cover"></div>
+
+                <div class="profile-identity">
+
+                    <div class="profile-avatar">
+                        @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+                        {
+                            <img src="@Model.ProfileImagePath"
+                                 alt="Profile picture" />
+                        }
+                        else
+                        {
+                            <span>
+                                @(string.IsNullOrWhiteSpace(Model.FullName)
+                                    ? "C"
+                                    : Model.FullName.Trim()[0].ToString().ToUpper())
+                            </span>
+                        }
+                    </div>
+
+                    <div class="profile-heading">
+                        <span class="eyebrow">@accountLabel</span>
+
+                        <h2>@Model.FullName</h2>
+
+                        <p>@Model.Email</p>
+
+                        <span class="profile-role">@roleLabel</span>
+                    </div>
+
+                </div>
+
+                <div class="profile-upload edit-only" hidden>
+                    <label asp-for="ProfileImage">Profile picture</label>
+
+                    <input asp-for="ProfileImage"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp" />
+
+                    <span class="hint">
+                        JPG, PNG or WEBP — maximum size 2 MB
+                    </span>
+
+                    <span asp-validation-for="ProfileImage"></span>
+                </div>
+
+            </section>
+
+            <!-- Student Statistics -->
+            @if (isStudent)
+            {
+                <section class="profile-stats">
+
+                    <div class="card profile-stat">
+                        <span>Registered events</span>
+                        <strong>@Model.RegisteredEvents</strong>
+                    </div>
+
+                    <div class="card profile-stat">
+                        <span>Attended events</span>
+                        <strong>@Model.AttendedEvents</strong>
+                    </div>
+
+                    <div class="card profile-stat">
+                        <span>Upcoming events</span>
+                        <strong>@Model.UpcomingEvents</strong>
+                    </div>
+
+                </section>
+            }
+
+            <!-- Personal Information -->
+            <section class="card profile-section">
+
+                <div class="profile-section-heading">
+                    <div>
+                        <span class="eyebrow">
+                            @(isAdmin ? "ADMIN ACCOUNT" : isOrganizer ? "ORGANIZER ACCOUNT" : "ABOUT YOU")
+                        </span>
+
+                        <h2>
+                            @(isAdmin ? "Administrator information" : isOrganizer ? "Organizer information" : "Personal information")
+                        </h2>
+
+                        <p id="profileDescription">
+                            @(isAdmin
+                                ? "Your Campusly administration account details."
+                                : isOrganizer
+                                    ? "Your organizer information."
+                                    : "Your personal information.")
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary view-only"
+                            id="editProfileBtn">
+                        <i class="bi bi-pencil-square"></i>
+                        Edit Profile
+                    </button>
+                </div>
+
+                <!-- VIEW MODE -->
+                <div class="profile-fields view-only" id="profileView">
+
+                    <div class="field">
+                        <label>Full name</label>
+                        <p class="profile-display-value">
+                            @DisplayValue(Model.FullName)
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Email address</label>
+                        <p class="profile-display-value">
+                            @DisplayValue(Model.Email)
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label>Phone number</label>
+                        <p class="profile-display-value">
+                            @DisplayValue(Model.PhoneNumber)
+                        </p>
+                    </div>
+
+                    @if (isStudent || isOrganizer)
+                    {
+                        <div class="field">
+                            <label>University</label>
+                            <p class="profile-display-value">
+                                @DisplayValue(Model.University)
+                            </p>
+                        </div>
+
+                        <div class="field">
+                            <label>Faculty</label>
+                            <p class="profile-display-value">
+                                @DisplayValue(Model.Faculty)
+                            </p>
+                        </div>
+
+                        <div class="field">
+                            <label>Department</label>
+                            <p class="profile-display-value">
+                                @DisplayValue(Model.Department)
+                            </p>
+                        </div>
+                    }
+
+                    @if (isStudent)
+                    {
+                        <div class="field">
+                            <label>Academic year</label>
+                            <p class="profile-display-value">
+                                @DisplayValue(Model.AcademicYear)
+                            </p>
+                        </div>
+                    }
+
+                    @if (isAdmin)
+                    {
+                        <div class="field">
+                            <label>Account role</label>
+                            <p class="profile-display-value">Administrator</p>
+                        </div>
+                    }
+
+                </div>
+
+                <!-- EDIT MODE -->
+                <div class="edit-only" id="profileEdit" hidden>
+
+                    <div class="profile-fields">
+
+                        <div class="field">
+                            <label asp-for="FullName"></label>
+                            <input asp-for="FullName" />
+                            <span asp-validation-for="FullName"></span>
+                        </div>
+
+                        <div class="field">
+                            <label>Email address</label>
+                            <input value="@Model.Email" disabled />
+                            <span class="hint">
+                                Your sign-in email cannot be changed here.
+                            </span>
+                        </div>
+
+                        <div class="field">
+                            <label asp-for="PhoneNumber"></label>
+                            <input asp-for="PhoneNumber"
+                                   placeholder="+20 ..." />
+                            <span asp-validation-for="PhoneNumber"></span>
+                        </div>
+
+                        @if (isStudent || isOrganizer)
+                        {
+                            <div class="field">
+                                <label asp-for="University"></label>
+                                <input asp-for="University"
+                                       placeholder="Your university" />
+                                <span asp-validation-for="University"></span>
+                            </div>
+
+                            <div class="field">
+                                <label asp-for="Faculty"></label>
+                                <input asp-for="Faculty"
+                                       placeholder="Your faculty" />
+                                <span asp-validation-for="Faculty"></span>
+                            </div>
+
+                            <div class="field">
+                                <label asp-for="Department"></label>
+                                <input asp-for="Department"
+                                       placeholder="Your department" />
+                                <span asp-validation-for="Department"></span>
+                            </div>
+                        }
+
+                        @if (isStudent)
+                        {
+                            <div class="field">
+                                <label asp-for="AcademicYear"></label>
+                                <input asp-for="AcademicYear"
+                                       placeholder="e.g. Fourth Year" />
+                                <span asp-validation-for="AcademicYear"></span>
+                            </div>
+                        }
+
+                        @if (isAdmin)
+                        {
+                            <div class="field">
+                                <label>Account role</label>
+                                <input value="Administrator" disabled />
+                                <span class="hint">
+                                    Your administrator role is managed by the system.
+                                </span>
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="field profile-bio-field">
+                        <label asp-for="Bio">
+                            @(isAdmin ? "About your role" : "About me")
+                        </label>
+
+                        <textarea asp-for="Bio"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="@(isAdmin ? "Write a short introduction about yourself..." : "Write something about yourself...")"></textarea>
+
+                        <span asp-validation-for="Bio"></span>
+                    </div>
+
+                </div>
+
+                <!-- Bio in View Mode -->
+                <div class="field profile-bio-field view-only">
+                    <label>@(isAdmin ? "About your role" : "About me")</label>
+                    <p class="profile-display-value">
+                        @DisplayValue(Model.Bio)
+                    </p>
+                </div>
+
+                <!-- Actions -->
+                <div class="profile-actions edit-only" id="profileActions" hidden>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2"></i>
+                        Save changes
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-ghost"
+                            id="cancelEditBtn">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </section>
+
+        </form>
+
+    </div>
+</section>
+
+<style>
+    .profile-display-value {
+        margin: 8px 0 0;
+        padding: 12px 14px;
+        min-height: 44px;
+        border: 1px solid var(--border-color, #e5e7eb);
+        border-radius: 10px;
+        background: var(--surface-color, #fff);
+        overflow-wrap: anywhere;
+    }
+
+    .profile-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+</style>
+
+

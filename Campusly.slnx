@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/artifacts/" />
+  <Folder Name="/artifacts/campusly/">
+    <Project Path="artifacts/campusly/Campusly.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Campusly.Tests/Campusly.Tests.csproj" />
+  </Folder>
+</Solution>

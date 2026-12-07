@@ -1,0 +1,22 @@
+@model List<Category>
+@{ ViewData["Title"] = "Manage categories"; }
+<section class="page"><div class="container"><partial name="_ManagementNav" />
+    <header class="page-header"><span class="eyebrow">SOMETHING FOR EVERYONE</span><h1 class="page-title">Event categories</h1><p class="page-sub">Organize discovery. Deactivate categories to stop new events without losing history.</p></header>
+    <div class="layout-aside"><div class="stack">
+    @foreach (var c in Model)
+    {
+        <article class="category-form"><form asp-action="SaveCategory" method="post" class="form">
+            <input name="Id" value="@c.Id" type="hidden" />
+            <div class="field"><label for="name-@c.Id">Category name</label><input id="name-@c.Id" name="Name" value="@c.Name" required minlength="2" maxlength="60" /></div>
+            <div class="field"><label for="desc-@c.Id">Description</label><input id="desc-@c.Id" name="Description" value="@c.Description" maxlength="250" /></div>
+            <div class="actions"><label class="check"><input name="IsActive" type="checkbox" value="true" checked="@c.IsActive" /> Active</label><span class="text-muted">@c.Events.Count events</span><button class="btn btn-primary btn-sm">Save changes</button></div>
+        </form>
+        @if (c.Events.Count == 0) { <form asp-action="DeleteCategory" asp-route-id="@c.Id" method="post" data-confirm="Permanently delete this unused category?"><button class="btn btn-danger btn-sm">Delete category</button></form> }
+        </article>
+    }
+    </div><aside class="card"><h2 class="card-title">Add a category</h2><form asp-action="SaveCategory" method="post" class="form stack">
+        <div class="field"><label for="new-name">Name</label><input id="new-name" name="Name" required minlength="2" maxlength="60" placeholder="e.g. Sustainability" /></div>
+        <div class="field"><label for="new-description">Description</label><textarea id="new-description" name="Description" maxlength="250" rows="3"></textarea></div>
+        <input name="IsActive" value="true" type="hidden" /><button class="btn btn-primary">Create category</button>
+    </form></aside></div>
+</div></section>

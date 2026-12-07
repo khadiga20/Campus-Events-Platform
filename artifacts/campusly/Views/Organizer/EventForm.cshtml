@@ -1,0 +1,231 @@
+
+@model EventFormViewModel
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create an event" : "Edit your event";
+}
+
+<section class="page">
+    <div class="container">
+        <partial name="_ManagementNav" />
+
+        <div class="event-form-layout">
+            <header class="page-header">
+                <span class="eyebrow">MAKE SOMETHING HAPPEN</span>
+                <h1 class="page-title">@ViewData["Title"]</h1>
+                <p class="page-sub">A great experience starts with a little detail.</p>
+            </header>
+
+            <form asp-controller="Organizer"
+                  asp-action="@(Model.Id == 0 ? "Create" : "Edit")"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="card form stack"
+                  data-event-form
+                  data-active-registrations="@Model.ActiveRegistrations">
+
+                <div asp-validation-summary="All"></div>
+
+                <input asp-for="Id" type="hidden" />
+
+                <div class="field">
+                    <label asp-for="Title">Event title</label>
+                    <input asp-for="Title"
+                           required
+                           minlength="5"
+                           maxlength="160"
+                           placeholder="Give your event a name worth remembering" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="ShortDescription">In a sentence</label>
+                    <input asp-for="ShortDescription"
+                           required
+                           maxlength="280"
+                           placeholder="What makes this experience special?" />
+                    <span asp-validation-for="ShortDescription"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Description">The full story</label>
+                    <textarea asp-for="Description"
+                              rows="7"
+                              required
+                              minlength="20"
+                              maxlength="12000"
+                              placeholder="What will happen? Who should come? What should they bring?"></textarea>
+                    <span asp-validation-for="Description"></span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label asp-for="CategoryId">Category</label>
+                        <select asp-for="CategoryId" required>
+                            <option value="">Choose a category</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="Capacity">Maximum capacity</label>
+                        <input asp-for="Capacity"
+                               id="eventCapacity"
+                               type="number"
+                               min="1"
+                               max="100000"
+                               required />
+
+                        @if (Model.Id != 0)
+                        {
+                            <small class="hint">
+                                Current active registrations:
+                                <strong id="activeRegistrationCount">@Model.ActiveRegistrations</strong>
+                            </small>
+                        }
+
+                        <span asp-validation-for="Capacity"></span>
+
+                        <span id="capacityError"
+                              class="field-validation-error"
+                              role="alert"
+                              aria-live="polite"
+                              hidden>
+                            Capacity cannot be smaller than the number of active registrations (@Model.ActiveRegistrations).
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label asp-for="StartDate">Starts · UTC</label>
+                        <input asp-for="StartDate"
+                               id="eventStartDate"
+                               type="datetime-local"
+                               asp-format="{0:yyyy-MM-ddTHH:mm}"
+                               required />
+                        <span asp-validation-for="StartDate"></span>
+
+                        <span id="startDateError"
+                              class="field-validation-error"
+                              role="alert"
+                              aria-live="polite"
+                              hidden></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="EndDate">Ends · UTC</label>
+                        <input asp-for="EndDate"
+                               id="eventEndDate"
+                               type="datetime-local"
+                               asp-format="{0:yyyy-MM-ddTHH:mm}"
+                               required />
+                        <span asp-validation-for="EndDate"></span>
+
+                        <span id="endDateError"
+                              class="field-validation-error"
+                              role="alert"
+                              aria-live="polite"
+                              hidden></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Venue"></label>
+                    <input asp-for="Venue"
+                           required
+                           maxlength="200"
+                           placeholder="Building, room, or campus location" />
+                    <span asp-validation-for="Venue"></span>
+                </div>
+
+                <fieldset class="field">
+                    <legend>Upload your own image</legend>
+                    <p class="hint">
+                        Choose an image from your device. JPG, PNG or WEBP · Maximum 5 MB.
+                    </p>
+
+                    <label for="UploadImage" class="btn btn-ghost">
+                        Choose image from device
+                    </label>
+
+                    <input asp-for="UploadImage"
+                           id="UploadImage"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           hidden />
+
+                    <span asp-validation-for="UploadImage"></span>
+
+                    <div id="uploadImagePreviewContainer"
+                         style="display:none; margin-top:16px;">
+
+                        <p class="hint">Selected image preview</p>
+
+                        <img id="uploadImagePreview"
+                             src=""
+                             alt="Selected event image preview"
+                             style="display:block; width:100%; max-width:420px; max-height:240px; object-fit:cover; border-radius:12px;" />
+
+                        <button type="button"
+                                id="removeUploadedImage"
+                                class="btn btn-ghost"
+                                style="margin-top:10px;">
+                            Remove selected image
+                        </button>
+                    </div>
+
+                    <span id="uploadImageError"
+                          class="field-validation-error"
+                          role="alert"
+                          aria-live="polite"
+                          hidden>
+                    </span>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Or choose from our image library</legend>
+                    <p class="hint">
+                        Select one of the included campus images instead.
+                    </p>
+
+                    <div class="image-picker">
+                        @foreach (var path in ImagePolicy.Paths)
+                        {
+                            <label>
+                                <input asp-for="ImagePath"
+                                       type="radio"
+                                       value="@path" />
+
+                                <img src="@Url.Content("~" + path)"
+                                     alt="@System.IO.Path.GetFileNameWithoutExtension(path) image" />
+                            </label>
+                        }
+                    </div>
+
+                    <span asp-validation-for="ImagePath"></span>
+                </fieldset>
+
+                <p class="policy-note">
+                    New events are saved as drafts. Submit your draft from My Events
+                    for administrator approval. Editing a published event returns
+                    it to review. Students can register only after approval.
+                </p>
+
+                <div class="actions">
+                    <button class="btn btn-primary" type="submit">
+                        @(Model.Id == 0 ? "Save draft" : "Save changes") →
+                    </button>
+
+                    <a asp-action="Events" class="btn btn-ghost">Go back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script src="~/js/site.js" asp-append-version="true"></script>

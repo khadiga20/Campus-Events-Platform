@@ -1,0 +1,45 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = Model.Role + " dashboard"; }
+<section class="page"><div class="container">
+    <partial name="_ManagementNav" />
+    <header class="page-header page-actions"><div><span class="eyebrow">@Model.Role.ToUpperInvariant() SPACE</span><h1 class="page-title">Your campus, at a glance.</h1><p class="page-sub">@(Model.Role == Roles.Student ? "The experiences you've made time for." : "Everything you need to bring your campus together.")</p></div>
+        @if (Model.Role != Roles.Student) { <a asp-controller="Organizer" asp-action="Create" class="btn btn-primary">+ Create event</a> }
+        else { <a asp-controller="Events" asp-action="Index" class="btn btn-primary">Explore events →</a> }
+    </header>
+    <div class="stat-cards">@foreach (var stat in Model.Statistics) { <article class="stat-card"><div class="label">@stat.Key</div><div class="value">@stat.Value</div></article> }</div>
+    @if (Model.Role == Roles.Student)
+    {
+        <h2 class="card-title" id="registrations">My registrations</h2>
+        @if (Model.Registrations.Count == 0)
+        {
+            <div class="empty-state"><div class="empty-art"><i class="bi bi-ticket-perforated"></i></div><h3>Your first experience is out there.</h3><p>Register for an event and it will appear here.</p><a asp-controller="Events" asp-action="Index" class="btn btn-primary">Find your next event</a></div>
+        }
+        <div class="registration-list">@foreach (var registration in Model.Registrations)
+        {
+            <article class="registration-card @(registration.Event.Status == EventStatus.Cancelled ? "cancelled-event" : "")">
+                <img src="@Url.Content("~" + registration.Event.ImagePath)" alt="" />
+                <div class="registration-info"><span class="badge badge-@registration.Status.ToString().ToLowerInvariant()">@registration.Status</span>
+                    @if (registration.Event.Status == EventStatus.Cancelled) { <span class="badge badge-cancelled">Event cancelled</span> }
+                    <h3>@registration.Event.Title</h3><p>@registration.Event.StartDate.ToString("ddd, dd MMM yyyy · HH:mm") UTC · @registration.Event.Venue</p>
+                </div>
+                <div class="actions"><a asp-controller="Events" asp-action="Details" asp-route-id="@registration.EventId" class="btn btn-ghost btn-sm">Details →</a>
+                    @if (registration.Status == RegistrationStatus.Registered && (registration.Event.StartDate > DateTime.UtcNow || registration.Event.Status == EventStatus.Cancelled))
+                    { <form asp-controller="Events" asp-action="CancelRegistration" asp-route-id="@registration.EventId" method="post" data-confirm="Cancel this registration? Your seat will be released."><button class="btn btn-danger btn-sm">Cancel</button></form> }
+                </div>
+            </article>
+        }</div>
+    }
+    else
+    {
+        @if (Model.Role == Roles.Administrator)
+        {
+            <div class="card page-actions"><div><h2 class="card-title">Waiting for your review</h2><p class="text-muted">@Model.Events.Count(e => e.Status == EventStatus.PendingApproval) events need a moderation decision.</p></div><a asp-controller="Admin" asp-action="Moderation" class="btn btn-primary">Review events →</a></div>
+        }
+        <h2 class="card-title">Recent events</h2>
+        <partial name="_EventTable" model="Model.Events.Take(8).ToList()" />
+        @if (Model.Role == Roles.Administrator)
+        {
+            <h2 class="card-title">Recent registrations</h2><partial name="_RegistrationTable" model="Model.Registrations" />
+        }
+    }
+</div></section>

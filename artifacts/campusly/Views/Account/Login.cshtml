@@ -1,0 +1,75 @@
+
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "Welcome back";
+}
+
+<section class="auth-shell">
+    <div class="auth-art" style="background-image:linear-gradient(0deg,#172554ed,#17255420),url('@Url.Content("~/images/community.jpg")')">
+        <h2>Your people.<br />Your possibilities.</h2>
+        <p>The best part of university isn't always on the timetable.</p>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-card">
+            <span class="eyebrow">YOUR CAMPUS IS WAITING</span>
+
+            <h1 class="page-title">Good to see you.</h1>
+            <p class="page-sub">Log in and pick up where you left off.</p>
+
+            <form asp-action="Login" method="post" class="form">
+                <div asp-validation-summary="All"></div>
+
+                <input asp-for="ReturnUrl" type="hidden" />
+
+                <div class="field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email"
+                           type="email"
+                           autocomplete="username"
+                           required />
+                    <span asp-validation-for="Email"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password"
+                           autocomplete="current-password"
+                           required />
+                    <span asp-validation-for="Password"></span>
+                </div>
+
+                <div style="text-align:right; margin-top:-10px; margin-bottom:10px;">
+                    <a asp-action="ForgotPassword"
+                       style="font-size:14px; color:#2563eb; text-decoration:none;">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <div class="field">
+                    <label class="check">
+                        <input asp-for="RememberMe" />
+                        Keep me signed in on this device
+                    </label>
+                </div>
+
+                <button class="btn btn-primary btn-block" type="submit">
+                    Log in →
+                </button>
+            </form>
+
+            <p class="auth-note">
+                New around here?
+                <a asp-action="Register">Create your student account</a>
+            </p>
+
+            <p class="hint">
+                First-time setup?
+                <a asp-controller="Home" asp-action="Setup">
+                    Connect SQL Server to enable sign-in.
+                </a>
+            </p>
+        </div>
+    </div>
+</section>

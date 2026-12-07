@@ -1,0 +1,217 @@
+﻿
+@model DashboardViewModel
+
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+
+    var pendingCount = Model.Statistics.GetValueOrDefault("Pending approval");
+    var totalEvents = Model.Statistics.GetValueOrDefault("Total events");
+    var totalUsers = Model.Statistics.GetValueOrDefault("Total users");
+    var totalRegistrations = Model.Statistics.GetValueOrDefault("Total registrations");
+}
+
+
+
+<section class="admin-page">
+    <div class="container">
+
+        <partial name="_ManagementNav" />
+
+        <!-- Welcome Header -->
+        <header class="admin-welcome">
+            <div class="admin-welcome-content">
+                <span class="admin-eyebrow">
+                    <i class="bi bi-shield-check"></i>
+                    CAMPUSLY ADMINISTRATION
+                </span>
+
+                <h1>Campus overview</h1>
+
+                <p>
+                    Manage your campus community, monitor activities,
+                    and keep everything running smoothly.
+                </p>
+
+                <div class="admin-welcome-actions">
+                    <a asp-controller="Admin" asp-action="Moderation"
+                       class="btn btn-primary">
+                        Review submissions
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                    <a asp-controller="Admin" asp-action="Users"
+                       class="btn btn-ghost">
+                        Manage users
+                    </a>
+                </div>
+            </div>
+
+            <div class="admin-welcome-art" aria-hidden="true">
+                <div class="admin-art-circle">
+                    <i class="bi bi-buildings"></i>
+                </div>
+                <span class="admin-art-dot dot-one"></span>
+                <span class="admin-art-dot dot-two"></span>
+            </div>
+        </header>
+
+        <!-- Moderation Notice -->
+        <section class="admin-review-banner">
+            <div class="admin-review-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+
+            <div class="admin-review-info">
+                <span>EVENT MODERATION</span>
+                <h2>
+                    @if (pendingCount > 0)
+                    {
+                        <text>@pendingCount events waiting for your review</text>
+                    }
+                    else
+                    {
+                        <text>You're all caught up!</text>
+                    }
+                </h2>
+                <p>
+                    Review submitted events before they become available to students.
+                </p>
+            </div>
+
+            <a asp-controller="Admin" asp-action="Moderation"
+               class="admin-review-link">
+                Open moderation
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
+        </section>
+
+        <!-- Statistics -->
+        <section class="admin-section">
+            <div class="admin-section-heading">
+                <div>
+                    <span class="admin-section-label">AT A GLANCE</span>
+                    <h2>Platform statistics</h2>
+                    <p>Key numbers across your campus platform.</p>
+                </div>
+            </div>
+
+            <div class="admin-stats-grid">
+
+                @foreach (var stat in Model.Statistics)
+                {
+                    <article class="admin-stat-card">
+                        <div class="admin-stat-top">
+                            <span>@stat.Key</span>
+
+                            <div class="admin-stat-icon">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+
+                        <strong>@stat.Value.ToString("N0")</strong>
+                    </article>
+                }
+
+            </div>
+        </section>
+
+        <!-- Quick Management -->
+        <section class="admin-section">
+            <div class="admin-section-heading">
+                <div>
+                    <span class="admin-section-label">MANAGEMENT</span>
+                    <h2>Quick access</h2>
+                    <p>Go directly to the areas you manage most.</p>
+                </div>
+            </div>
+
+            <div class="admin-quick-grid">
+
+                <a asp-controller="Organizer" asp-action="Events"
+                   class="admin-quick-card">
+                    <span class="admin-quick-icon">
+                        <i class="bi bi-calendar-event"></i>
+                    </span>
+                    <span>
+                        <strong>All events</strong>
+                        <small>@totalEvents events on the platform</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Users"
+                   class="admin-quick-card">
+                    <span class="admin-quick-icon">
+                        <i class="bi bi-people"></i>
+                    </span>
+                    <span>
+                        <strong>User management</strong>
+                        <small>@totalUsers registered accounts</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+                <a asp-controller="Organizer" asp-action="Registrations"
+                   class="admin-quick-card">
+                    <span class="admin-quick-icon">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </span>
+                    <span>
+                        <strong>Registrations</strong>
+                        <small>@totalRegistrations total registrations</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Categories"
+                   class="admin-quick-card">
+                    <span class="admin-quick-icon">
+                        <i class="bi bi-tags"></i>
+                    </span>
+                    <span>
+                        <strong>Categories</strong>
+                        <small>Organize campus activities</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Recent Events -->
+        <section class="admin-section">
+            <div class="admin-section-heading admin-heading-action">
+                <div>
+                    <span class="admin-section-label">CAMPUS ACTIVITY</span>
+                    <h2>Recent events</h2>
+                    <p>Keep track of the latest event activity.</p>
+                </div>
+
+                <a asp-controller="Organizer" asp-action="Events"
+                   class="admin-text-link">
+                    View all events
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <partial name="_EventTable"
+                     model="Model.Events.Take(6).ToList()" />
+        </section>
+
+        <!-- Recent Registrations -->
+        <section class="admin-section">
+            <div class="admin-section-heading">
+                <div>
+                    <span class="admin-section-label">COMMUNITY ACTIVITY</span>
+                    <h2>Recent registrations</h2>
+                    <p>The latest student event registrations.</p>
+                </div>
+            </div>
+
+            <partial name="_RegistrationTable"
+                     model="Model.Registrations" />
+        </section>
+
+    </div>
+</section>

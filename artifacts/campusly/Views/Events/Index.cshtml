@@ -1,0 +1,26 @@
+@model DiscoveryViewModel
+@{ ViewData["Title"] = "Discover events"; }
+<section class="page"><div class="container">
+    <header class="page-header"><span class="eyebrow">FIND YOUR NEXT THING</span><h1 class="page-title">Good things happen<br />outside the classroom.</h1><p class="page-sub">Find an event that feels like you. All event times are UTC.</p></header>
+    <form asp-action="Index" method="get" class="filter-bar form">
+        <div class="field"><label asp-for="Search">Search events</label><input asp-for="Search" placeholder="Title, topic or venue" /></div>
+        <div class="field"><label asp-for="CategoryId">Category</label><select asp-for="CategoryId"><option value="">All categories</option>@foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }</select></div>
+        <div class="field"><label asp-for="Date">Event date</label><input asp-for="Date" type="date" /></div>
+        <div class="field"><label asp-for="Sort">Sort by</label><select asp-for="Sort"><option value="date">Soonest first</option><option value="newest">Recently added</option></select></div>
+        <div class="field"><label class="check"><input asp-for="AvailableOnly" /> Seats available</label><label class="check"><input asp-for="Upcoming" /> Upcoming only</label></div>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Find events</button><a asp-action="Index" class="btn btn-ghost">Reset</a>
+    </form>
+    @if (!Model.DatabaseReady)
+    {
+        <div class="alert alert-info" role="status"><i class="bi bi-database"></i><span>Live events are not available until SQL Server is configured. <a asp-controller="Home" asp-action="Setup">View setup instructions</a>.</span></div>
+    }
+    <div class="page-actions"><p class="text-muted">@(Model.DatabaseReady ? $"{Model.Events.Count} events found" : "Waiting for a database connection")</p><a asp-controller="Home" asp-action="Index">Back to campus home →</a></div>
+    @if (Model.Events.Count > 0)
+    {
+        <div class="event-grid">@foreach (var item in Model.Events) { <partial name="_EventCard" model="item" /> }</div>
+    }
+    else
+    {
+        <div class="empty-state"><div class="empty-art"><i class="bi bi-calendar2-heart"></i></div><h3>@(Model.DatabaseReady ? "No events match just yet." : "Your campus calendar starts here.")</h3><p>@(Model.DatabaseReady ? "Try a different date, category or search term." : "Once SQL Server is connected, published events will appear here.")</p><a asp-action="Index" class="btn btn-primary">Clear filters</a></div>
+    }
+</div></section>

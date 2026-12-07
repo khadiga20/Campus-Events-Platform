@@ -1,0 +1,35 @@
+
+@model List<Event>
+
+@{
+    ViewData["Title"] = User.IsInRole(Roles.Administrator)
+        ? "Manage all events"
+        : "My events";
+}
+
+<section class="page">
+    <div class="container">
+
+        <partial name="_ManagementNav" />
+
+        <header class="page-header page-actions">
+            <div>
+                <span class="eyebrow">BRING YOUR CAMPUS TOGETHER</span>
+                <h1 class="page-title">@ViewData["Title"]</h1>
+                <p class="page-sub">
+                    From the first idea to the final attendee.
+                </p>
+            </div>
+
+            @if (User.IsInRole(Roles.Organizer))
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    + Create event
+                </a>
+            }
+        </header>
+
+        <partial name="_EventTable" model="Model" />
+
+    </div>
+</section>

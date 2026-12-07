@@ -1,0 +1,20 @@
+@{ ViewData["Title"] = "Local Windows setup"; }
+<section class="page local-setup"><div class="container" style="max-width:900px">
+    <header class="page-header"><span class="eyebrow">YOUR LAPTOP. YOUR DATABASE.</span><h1 class="page-title">Run Campusly locally.</h1><p class="page-sub">Open the downloadable .NET 10 MVC solution in Visual Studio and use SQL Server Express with Windows Authentication. No cloud database or Replit Secrets are required.</p></header>
+    <div class="setup-steps">
+        <article class="setup-step"><h3>01 · Open the Visual Studio solution</h3><p>Extract the source ZIP to a folder on Windows, then open <code>Campusly.sln</code> in Visual Studio with .NET 10 support and the ASP.NET and web development workload. Set Campusly as the startup project and choose the <code>http</code> launch profile.</p><p>Before starting the app, confirm that SQL Server (SQLEXPRESS) is running and that SQL Server Management Studio can connect to <code>RANIA\SQLEXPRESS</code> using Windows Authentication.</p></article>
+        <article class="setup-step"><h3>02 · Use the included local connection</h3><p>The development configuration already targets your SQL Server Express instance. Windows Authentication uses the Windows account running Visual Studio; no SQL username or password is needed.</p><pre>{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=RANIA\\SQLEXPRESS;Database=Campusly;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;"
+  },
+  "Seed": { "Password": "" }
+}</pre><p>These settings live in <code>artifacts/campusly/appsettings.Development.json</code>. The doubled backslash is JSON escaping. <code>TrustServerCertificate=True</code> is for the local SQL Express development certificate only.</p></article>
+        <article class="setup-step"><h3>03 · Choose a local demo-account password</h3><p>In Visual Studio, right-click Campusly → Manage User Secrets. Add a local <code>Seed:Password</code> setting with your own password. Use at least 10 characters, uppercase, lowercase, a number and a symbol. This is .NET's local User Secrets file on your laptop, not a cloud service.</p><p>Alternatively, set <code>Seed:Password</code> in your local copy of <code>appsettings.Development.json</code>. Do not commit or share a real password. The distributed source leaves it blank.</p></article>
+        <article class="setup-step"><h3>04 · Create the database and fictional demo data</h3><p>Open a PowerShell terminal in the extracted solution folder and run:</p><pre>dotnet restore Campusly.sln
+dotnet tool restore
+dotnet run --project artifacts/campusly --launch-profile http -- --migrate
+dotnet run --project artifacts/campusly --launch-profile http -- --seed
+dotnet test tests/Campusly.Tests/Campusly.Tests.csproj</pre><p>The migration command creates the Campusly database if your Windows account has permission. Otherwise, create an empty Campusly database in SSMS first. Migrations and seeding run only when requested.</p></article>
+        <article class="setup-step"><h3>05 · Press F5 and explore</h3><p>Start Campusly using Visual Studio's <code>http</code> profile, or run <code>dotnet run --project artifacts/campusly --launch-profile http</code>. Open <code>http://localhost:5180</code>.</p><p>Demo emails: <code>admin@@campusly.example</code>, <code>tech@@campusly.example</code>, <code>community@@campusly.example</code>, and <code>student1@@campusly.example</code> through <code>student4@@campusly.example</code>. Use the seed password you chose locally. Public sign-ups always receive the Student role.</p><p>This Replit preview cannot access your laptop's Windows-authenticated SQL Express instance. That does not prevent the downloaded solution from running locally. See the included Windows guide for troubleshooting and SQL concurrency testing.</p></article>
+    </div>
+</div></section>

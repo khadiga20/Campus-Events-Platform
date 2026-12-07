@@ -1,0 +1,51 @@
+@model EventDetailsViewModel
+@{
+    var item = Model.Event;
+    var seats = item.RemainingSeats;
+    var registered = Model.Registration is { Status: RegistrationStatus.Registered or RegistrationStatus.Attended };
+    ViewData["Title"] = item.Title;
+}
+<section class="page"><div class="container">
+    <a asp-action="Index" class="btn btn-ghost btn-sm">← Back to events</a>
+    <div class="detail-hero"><img src="@Url.Content("~" + item.ImagePath)" alt="@item.Title" /></div>
+    <div class="layout-aside">
+        <div class="stack">
+            <span class="badge badge-muted">@item.Category.Name</span><span class="badge badge-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
+            <h1 class="page-title">@item.Title</h1><p class="page-sub">@item.ShortDescription</p>
+            <div class="card"><h2 class="card-title">About this experience</h2><div class="prose detail-description">@item.Description</div></div>
+            <div class="card"><h2 class="card-title">Meet your organizer</h2><p><i class="bi bi-people"></i> @item.Organizer.FullName</p><p class="text-muted">A university community organizer on Campusly.</p></div>
+        </div>
+        <aside class="card sidebar-sticky">
+            <h2 class="card-title">Make it part of your story.</h2>
+            <ul class="meta-list">
+                <li><i class="bi bi-calendar3"></i><span>@item.StartDate.ToString("dddd, dd MMMM yyyy")</span></li>
+                <li><i class="bi bi-clock"></i><span>@item.StartDate.ToString("HH:mm") – @item.EndDate.ToString("dd MMM HH:mm") UTC</span></li>
+                <li><i class="bi bi-geo-alt"></i><span>@item.Venue</span></li>
+                <li><i class="bi bi-people"></i><span>@(item.Capacity - seats) registered · @item.Capacity total capacity</span></li>
+            </ul>
+            <div class="seats-meter" aria-label="@(item.Capacity - seats) of @item.Capacity seats taken"><span style="width:@((item.Capacity - seats) * 100 / item.Capacity)%"></span></div>
+            <p class="text-muted">@seats seats remaining</p>
+            @if (item.Status == EventStatus.Cancelled) { <div class="alert alert-error">Event cancelled</div> }
+            else if (registered)
+            {
+                <div class="alert alert-success"><i class="bi bi-check-circle"></i> @(Model.Registration!.Status == RegistrationStatus.Attended ? "Attendance recorded" : "You're registered")</div>
+            }
+            else if (item.StartDate <= DateTime.UtcNow || item.Status != EventStatus.Published) { <button class="btn btn-ghost btn-block" disabled>Registration closed</button> }
+            else if (seats == 0) { <button class="btn btn-ghost btn-block" disabled>Event full</button> }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Events", new { id = item.Id })" class="btn btn-primary btn-block">Log in to register →</a>
+            }
+            else if (User.IsInRole(Roles.Student))
+            {
+                <form asp-action="Register" asp-route-id="@item.Id" method="post"><button class="btn btn-primary btn-block">Register now →</button></form>
+            }
+            else { <p class="policy-note">Event registration is available to student accounts.</p> }
+            @if (Model.Registration?.Status == RegistrationStatus.Registered && (item.StartDate > DateTime.UtcNow || item.Status == EventStatus.Cancelled))
+            {
+                <form asp-action="CancelRegistration" asp-route-id="@item.Id" method="post" data-confirm="Cancel your registration and release your seat?"><button class="btn btn-danger btn-block">Cancel registration</button></form>
+            }
+            <p class="hint">You can cancel before the event starts. Re-register while seats are available. All times are UTC.</p>
+        </aside>
+    </div>
+</div></section>

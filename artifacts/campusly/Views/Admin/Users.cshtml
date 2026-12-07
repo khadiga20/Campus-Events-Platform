@@ -1,0 +1,22 @@
+@model List<UserRowViewModel>
+@{ ViewData["Title"] = "Manage users"; }
+<section class="page"><div class="container"><partial name="_ManagementNav" />
+    <header class="page-header"><span class="eyebrow">PEOPLE & PERMISSIONS</span><h1 class="page-title">Your campus community.</h1><p class="page-sub">Grant organizer access or deactivate accounts. Administrator accounts are protected.</p></header>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Person</th><th>Current role</th><th>Access</th><th>Manage</th></tr></thead><tbody>
+    @foreach (var person in Model)
+    {
+        <tr><td>@person.FullName<small>@person.Email</small></td><td>@person.Role</td><td><span class="badge @(person.IsActive ? "badge-success" : "badge-cancelled")">@(person.IsActive ? "Active" : "Inactive")</span></td><td>
+            @if (person.Role == Roles.Administrator) { <span class="text-muted"><i class="bi bi-shield-lock"></i> Protected administrator</span> }
+            else
+            {
+                <form asp-action="UpdateUser" method="post" class="actions form" data-confirm="Update this user's access? They will need to sign in again.">
+                    <input name="id" value="@person.Id" type="hidden" />
+                    <select name="role" aria-label="Role for @person.FullName"><option value="Student" selected="@(person.Role == Roles.Student)">Student</option><option value="Organizer" selected="@(person.Role == Roles.Organizer)">Organizer</option></select>
+                    <label class="check"><input name="isActive" type="checkbox" value="true" checked="@person.IsActive" /> Active</label>
+                    <button class="btn btn-primary btn-sm">Save</button>
+                </form>
+            }
+        </td></tr>
+    }
+    </tbody></table></div>
+</div></section>

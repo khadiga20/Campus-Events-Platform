@@ -1,0 +1,14 @@
+@model List<Event>
+@{ ViewData["Title"] = "Event moderation"; }
+<section class="page"><div class="container"><partial name="_ManagementNav" />
+    <header class="page-header"><span class="eyebrow">KEEP THE CAMPUS IN GOOD HANDS</span><h1 class="page-title">Ready for your review.</h1><p class="page-sub">Review event details before making them visible to students.</p></header>
+    @if (Model.Count == 0) { <div class="empty-state"><div class="empty-art"><i class="bi bi-check2-circle"></i></div><h3>You're all caught up.</h3><p>No events are waiting for approval.</p></div> }
+    <div class="stack">@foreach (var item in Model)
+    {
+        <article class="card"><div class="page-actions"><div><span class="badge badge-pendingapproval">Pending approval</span><h2 class="card-title">@item.Title</h2><p class="text-muted">@item.Organizer.FullName · @item.Category.Name · @item.StartDate.ToString("dd MMM yyyy HH:mm") UTC</p></div><a asp-controller="Events" asp-action="Details" asp-route-id="@item.Id" class="btn btn-ghost">Read full event →</a></div>
+            <p>@item.ShortDescription</p><p class="text-muted">@item.Venue · Capacity: @item.Capacity</p>
+            <div class="actions"><form asp-action="Moderate" asp-route-id="@item.Id" method="post" data-confirm="Approve and publish this event to all students?"><input name="approve" value="true" type="hidden" /><button class="btn btn-success">Approve & publish</button></form>
+                <form asp-action="Moderate" asp-route-id="@item.Id" method="post" data-confirm="Reject this event and return it to the organizer?"><input name="approve" value="false" type="hidden" /><button class="btn btn-danger">Reject</button></form></div>
+        </article>
+    }</div>
+</div></section>

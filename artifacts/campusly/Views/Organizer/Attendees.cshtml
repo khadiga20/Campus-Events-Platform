@@ -1,0 +1,19 @@
+@model Event
+@{ ViewData["Title"] = "Attendees · " + Model.Title; }
+<section class="page"><div class="container"><partial name="_ManagementNav" />
+    <header class="page-header"><span class="eyebrow">THE PEOPLE MAKING IT HAPPEN</span><h1 class="page-title">@Model.Title</h1><p class="page-sub">@Model.RemainingSeats seats remaining · @Model.Capacity total capacity · @Model.StartDate.ToString("dd MMM yyyy HH:mm") UTC</p></header>
+    @if (Model.Registrations.Count == 0) { <div class="empty-state"><h3>The guest list is open.</h3><p>Your attendees will appear here as students register.</p></div> }
+    else
+    {
+        <div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>Email</th><th>Registered · UTC</th><th>Status</th><th>Attendance</th></tr></thead><tbody>
+        @foreach (var r in Model.Registrations.OrderBy(r => r.RegistrationDate))
+        {
+            <tr><td>@r.Student.FullName</td><td>@r.Student.Email</td><td>@r.RegistrationDate.ToString("dd MMM yyyy HH:mm")</td><td><span class="badge badge-@r.Status.ToString().ToLowerInvariant()">@r.Status</span></td><td>
+                @if (r.Status == RegistrationStatus.Registered && Model.StartDate <= DateTime.UtcNow && Model.Status is EventStatus.Published or EventStatus.Completed)
+                { <form asp-action="Attend" asp-route-id="@Model.Id" method="post"><input name="registrationId" value="@r.Id" type="hidden" /><button class="btn btn-success btn-sm">Mark attended</button></form> }
+                else { <span class="text-muted">@(r.Status == RegistrationStatus.Attended ? "Checked in" : "Not available")</span> }
+            </td></tr>
+        }
+        </tbody></table></div>
+    }
+</div></section>

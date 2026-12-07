@@ -1,0 +1,169 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var signedIn = SignInManager.IsSignedIn(User);
+    var displayName = signedIn ? User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name : null;
+    var initials = string.IsNullOrWhiteSpace(displayName) ? "C" : string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? t + " · Campusly" : "Campusly · Campus events in Egypt")</title>
+    <meta name="description" content="Campusly helps Egyptian university students discover events and organizers bring campus life together." />
+    <meta property="og:title" content="@(ViewData["Title"] ?? "Your next campus experience") · Campusly" />
+    <meta property="og:description" content="Discover events, meet your community, and make your university experience count." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-header>
+        <div class="container nav">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Campusly home">
+                <span class="brand-mark" aria-hidden="true"><span></span></span>
+                <span class="brand-word">Campusly</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+                <span class="sr-only">Toggle menu</span><i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <nav id="primary-nav" class="nav-panel" data-nav aria-label="Primary">
+
+                <ul class="nav-links">
+                    @if (!User.IsInRole("Administrator"))
+                    {
+                        <li>
+                            <a asp-controller="Events" asp-action="Index">Explore events</a>
+                        </li>
+                        <li>
+                            <a href="@Url.Content("~/#how-it-works")">How it works</a>
+                        </li>
+                    }
+
+                   @if (signedIn)
+{
+    <li>
+        @if (User.IsInRole(Roles.Administrator))
+        {
+            <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+        }
+        else
+        {
+            <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+        }
+    </li>
+}
+                </ul>
+
+                <div class="nav-actions">
+                    @if (signedIn)
+                    {
+                        <a class="nav-user" asp-controller="Account" asp-action="Profile" title="Your profile">
+                            <span class="avatar" aria-hidden="true">@initials</span><span class="nav-user-name">@displayName</span>
+                        </a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                            <button type="submit" class="btn btn-ghost btn-sm"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-ghost btn-sm" asp-controller="Account" asp-action="Login">Log in</a>
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Join free</a>
+                    }
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        @if (TempData["Success"] is string ok)
+        {
+            <div class="container"><div class="alert alert-success" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>@ok</span></div></div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="container"><div class="alert alert-error" role="alert"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i><span>@err</span></div></div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand brand-light" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"><span></span></span><span class="brand-word">Campusly</span>
+                </a>
+                <p>Built for the people who make campus feel like campus. From Cairo to Alexandria to Assiut.</p>
+            </div>
+
+            @if (!User.IsInRole("Administrator"))
+            {
+                <div>
+                    <h2 class="footer-title">Discover</h2>
+                    <ul>
+                        <li>
+                            <a asp-controller="Events" asp-action="Index">All events</a>
+                        </li>
+                        <li>
+                            <a href="@Url.Content("~/#categories")">Categories</a>
+                        </li>
+                        <li>
+                            <a href="@Url.Content("~/#how-it-works")">How it works</a>
+                        </li>
+                    </ul>
+                </div>
+            }
+
+            <div>
+               <h2 class="footer-title">Account</h2>
+<ul>
+    @if (signedIn)
+    {
+        @if (User.IsInRole(Roles.Administrator))
+        {
+            <li>
+                <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+            </li>
+        }
+        else
+        {
+            <li>
+                <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+            </li>
+        }
+
+        <li>
+            <a asp-controller="Account" asp-action="Profile">Profile</a>
+        </li>
+    }
+    else
+    {
+        <li>
+            <a asp-controller="Account" asp-action="Register">Create account</a>
+        </li>
+        <li>
+            <a asp-controller="Account" asp-action="Login">Log in</a>
+        </li>
+    }
+</ul>
+            </div>
+        </div>
+        <div class="container footer-base">
+            <span>&copy; @DateTime.UtcNow.Year Campusly</span>
+            <span>Event times shown in UTC</span>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/form-validation.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
