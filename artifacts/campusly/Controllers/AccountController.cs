@@ -26,9 +26,16 @@ public class AccountController(
     [HttpPost, AllowAnonymous]
     public async Task<IActionResult> Register(RegisterViewModel form)
     {
+        if (form.AccountType is not (Roles.Student or Roles.Organizer))
+        {
+            ModelState.AddModelError(nameof(form.AccountType), "Please choose either Student or Organizer.");
+        }
+
         if (!ModelState.IsValid) return View(form);
 
         RequireDatabase();
+
+        var isOrganizerRequest = form.AccountType == Roles.Organizer;
 
         await using var transaction = await db.Database.BeginTransactionAsync();
 
@@ -36,7 +43,11 @@ public class AccountController(
         {
             FullName = form.FullName.Trim(),
             Email = form.Email.Trim(),
-            UserName = form.Email.Trim()
+            UserName = form.Email.Trim(),
+            RequestedRole = isOrganizerRequest ? Roles.Organizer : Roles.Student,
+            ApprovalStatus = isOrganizerRequest
+                ? OrganizerApprovalStatus.Pending
+                : OrganizerApprovalStatus.NotRequired
         };
 
         var result = await users.CreateAsync(user, form.Password);
@@ -49,7 +60,8 @@ public class AccountController(
             return View(form);
         }
 
-        // Public registration can ONLY create a Student.
+        // Public registration NEVER grants Organizer or Administrator permissions directly.
+        // Organizer applicants receive Student permissions until an Administrator approves their request.
         var roleResult = await users.AddToRoleAsync(user, Roles.Student);
 
         if (!roleResult.Succeeded)
@@ -60,8 +72,9 @@ public class AccountController(
 
         await signIn.SignInAsync(user, false);
 
-        TempData["Success"] =
-            "Welcome to Campusly. Your next experience starts here.";
+        TempData["Success"] = isOrganizerRequest
+            ? "Account created. Your Organizer application is waiting for Admin approval."
+            : "Welcome to Campusly. Your next experience starts here.";
 
         return RedirectToAction("Index", "Dashboard");
     }
@@ -305,7 +318,9 @@ public class AccountController(
 
             Bio = user.Bio,
             ProfileImagePath = user.ProfileImagePath,
-            Role = role
+            Role = role,
+            RequestedRole = user.RequestedRole,
+            ApprovalStatus = user.ApprovalStatus
         };
 
         if (role == Roles.Student)
@@ -336,9 +351,11 @@ public class AccountController(
         var roles = await users.GetRolesAsync(user);
         var role = roles.FirstOrDefault() ?? "Student";
 
-        // Never trust role or email values submitted by the browser.
+        // Never trust role, approval status, or email values submitted by the browser.
         form.Email = user.Email!;
         form.Role = role;
+        form.RequestedRole = user.RequestedRole;
+        form.ApprovalStatus = user.ApprovalStatus;
         form.ProfileImagePath = user.ProfileImagePath;
 
         if (!ModelState.IsValid)
@@ -359,6 +376,7 @@ public class AccountController(
         if (role == Roles.Student)
             user.AcademicYear = form.AcademicYear?.Trim();
 
+        string? previousImagePath = null;
         if (form.ProfileImage != null)
         {
             var imagePath =
@@ -373,6 +391,7 @@ public class AccountController(
                 return View(form);
             }
 
+            previousImagePath = user.ProfileImagePath;
             user.ProfileImagePath = imagePath;
             form.ProfileImagePath = imagePath;
         }
@@ -387,8 +406,41 @@ public class AccountController(
             return View(form);
         }
 
+        if (!string.IsNullOrWhiteSpace(previousImagePath))
+        {
+            await TryDeleteOldProfileImageAsync(previousImagePath, user.Id);
+        }
+
         TempData["Success"] = "Your profile has been updated.";
 
+        return RedirectToAction(nameof(Profile));
+    }
+
+    [Authorize, HttpPost]
+    public async Task<IActionResult> RemoveProfileImage()
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        if (string.IsNullOrWhiteSpace(user.ProfileImagePath))
+        {
+            TempData["Error"] = "You do not have a custom profile picture to remove.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        var oldImagePath = user.ProfileImagePath;
+        user.ProfileImagePath = null;
+
+        var result = await users.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = "Could not remove your profile picture. Please try again.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        await TryDeleteOldProfileImageAsync(oldImagePath, user.Id);
+
+        TempData["Success"] = "Your profile picture has been removed.";
         return RedirectToAction(nameof(Profile));
     }
 
@@ -463,6 +515,46 @@ public class AccountController(
         await image.CopyToAsync(output);
 
         return $"/uploads/profiles/{fileName}";
+    }
+
+    private async Task TryDeleteOldProfileImageAsync(string? imagePath, string currentUserId)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath))
+            return;
+
+        const string prefix = "/uploads/profiles/";
+        if (!imagePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var fileName = Path.GetFileName(imagePath);
+        if (string.IsNullOrWhiteSpace(fileName))
+            return;
+
+        // Never delete a file if another account references the same path.
+        var stillReferenced = await db.Users
+            .AsNoTracking()
+            .AnyAsync(u => u.Id != currentUserId && u.ProfileImagePath == imagePath);
+
+        if (stillReferenced)
+            return;
+
+        var webRoot = environment.WebRootPath
+                      ?? Path.Combine(environment.ContentRootPath, "wwwroot");
+        var folder = Path.GetFullPath(Path.Combine(webRoot, "uploads", "profiles"));
+        var fullPath = Path.GetFullPath(Path.Combine(folder, fileName));
+
+        if (!fullPath.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        try
+        {
+            if (System.IO.File.Exists(fullPath))
+                System.IO.File.Delete(fullPath);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not delete old profile image at {Path}", fullPath);
+        }
     }
 
     private void RequireDatabase()

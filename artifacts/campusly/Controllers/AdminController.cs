@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Encodings.Web;
 using Campusly.Data;
 using Campusly.Models;
 using Campusly.Services.Interfaces;
@@ -15,7 +16,9 @@ public class AdminController(
     AppDbContext db,
     UserManager<ApplicationUser> users,
     IEventService events,
-    IDashboardService dashboards) : Controller
+    IDashboardService dashboards,
+    IEmailService email,
+    ILogger<AdminController> logger) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -34,8 +37,90 @@ public class AdminController(
                           join ur in db.UserRoles on u.Id equals ur.UserId
                           join role in db.Roles on ur.RoleId equals role.Id
                           orderby u.CreatedAt descending
-                          select new UserRowViewModel { Id = u.Id, FullName = u.FullName, Email = u.Email!, IsActive = u.IsActive, Role = role.Name! }).ToListAsync();
+                          select new UserRowViewModel
+                          {
+                              Id = u.Id,
+                              FullName = u.FullName,
+                              Email = u.Email!,
+                              IsActive = u.IsActive,
+                              Role = role.Name!,
+                              RequestedRole = u.RequestedRole,
+                              ApprovalStatus = u.ApprovalStatus
+                          }).ToListAsync();
         return View(rows);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ApproveOrganizer(string id)
+    {
+        var user = await users.FindByIdAsync(id);
+        if (user is null) return NotFound();
+
+        if (await users.IsInRoleAsync(user, Roles.Administrator))
+        {
+            TempData["Error"] = "Administrator accounts cannot be modified here.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (user.RequestedRole != Roles.Organizer || user.ApprovalStatus != OrganizerApprovalStatus.Pending)
+        {
+            TempData["Error"] = "This organizer application is no longer pending review.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var previous = await users.GetRolesAsync(user);
+        user.ApprovalStatus = OrganizerApprovalStatus.Approved;
+
+        var update = await users.UpdateAsync(user);
+        var remove = previous.Count > 0 ? await users.RemoveFromRolesAsync(user, previous) : IdentityResult.Success;
+        var add = await users.AddToRoleAsync(user, Roles.Organizer);
+        var stamp = await users.UpdateSecurityStampAsync(user);
+
+        if (!update.Succeeded || !remove.Succeeded || !add.Succeeded || !stamp.Succeeded)
+        {
+            TempData["Error"] = "The organizer application could not be approved. No changes were saved.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        await transaction.CommitAsync();
+
+        await TrySendOrganizerDecisionEmailAsync(user, approved: true);
+
+        TempData["Success"] = $"{user.FullName}'s Organizer application has been approved.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RejectOrganizer(string id)
+    {
+        var user = await users.FindByIdAsync(id);
+        if (user is null) return NotFound();
+
+        if (await users.IsInRoleAsync(user, Roles.Administrator))
+        {
+            TempData["Error"] = "Administrator accounts cannot be modified here.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (user.RequestedRole != Roles.Organizer || user.ApprovalStatus != OrganizerApprovalStatus.Pending)
+        {
+            TempData["Error"] = "This organizer application is no longer pending review.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        user.ApprovalStatus = OrganizerApprovalStatus.Rejected;
+        var update = await users.UpdateAsync(user);
+        if (!update.Succeeded)
+        {
+            TempData["Error"] = "The organizer application could not be rejected. No changes were saved.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        await TrySendOrganizerDecisionEmailAsync(user, approved: false);
+
+        TempData["Success"] = $"{user.FullName}'s Organizer application has been rejected.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -57,6 +142,14 @@ public class AdminController(
         }
         await using var transaction = await db.Database.BeginTransactionAsync();
         user.IsActive = isActive;
+        if (role == Roles.Organizer)
+        {
+            user.ApprovalStatus = OrganizerApprovalStatus.Approved;
+        }
+        else if (user.ApprovalStatus == OrganizerApprovalStatus.Approved)
+        {
+            user.ApprovalStatus = OrganizerApprovalStatus.NotRequired;
+        }
         var update = await users.UpdateAsync(user);
         var remove = await users.RemoveFromRolesAsync(user, previous);
         var add = await users.AddToRoleAsync(user, role);
@@ -118,6 +211,27 @@ public class AdminController(
         try { await db.SaveChangesAsync(); TempData["Success"] = "Category deleted."; }
         catch (DbUpdateException) { TempData["Error"] = "Category is in use. Deactivate it instead."; }
         return RedirectToAction(nameof(Categories));
+    }
+
+    private async Task TrySendOrganizerDecisionEmailAsync(ApplicationUser user, bool approved)
+    {
+        if (string.IsNullOrWhiteSpace(user.Email)) return;
+        try
+        {
+            var safeName = HtmlEncoder.Default.Encode(user.FullName);
+            var subject = approved
+                ? "Your Campusly Organizer application has been approved"
+                : "Update on your Campusly Organizer application";
+            var body = approved
+                ? $"<div style=\"font-family:Arial,sans-serif;line-height:1.7;\"><h2>Organizer application approved</h2><p>Hi {safeName},</p><p>Your Organizer account has been approved. Sign in to Campusly to start creating and managing events.</p></div>"
+                : $"<div style=\"font-family:Arial,sans-serif;line-height:1.7;\"><h2>Organizer application update</h2><p>Hi {safeName},</p><p>Your Organizer application was rejected. You can continue using Campusly with your Student account.</p></div>";
+
+            await email.SendEmailAsync(user.Email, subject, body);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not send organizer decision email to user {UserId}.", user.Id);
+        }
     }
 }
 

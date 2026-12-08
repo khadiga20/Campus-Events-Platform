@@ -5,7 +5,7 @@
     <div class="table-wrap"><table class="table"><thead><tr><th>Person</th><th>Current role</th><th>Access</th><th>Manage</th></tr></thead><tbody>
     @foreach (var person in Model)
     {
-        <tr><td>@person.FullName<small>@person.Email</small></td><td>@person.Role</td><td><span class="badge @(person.IsActive ? "badge-success" : "badge-cancelled")">@(person.IsActive ? "Active" : "Inactive")</span></td><td>
+        <tr><td>@person.FullName<small>@person.Email</small></td><td>@person.Role @if (person.RequestedRole == Roles.Organizer && person.ApprovalStatus != OrganizerApprovalStatus.NotRequired) { <small class="text-muted">Organizer request: @person.ApprovalStatus</small> }</td><td><span class="badge @(person.IsActive ? "badge-success" : "badge-cancelled")">@(person.IsActive ? "Active" : "Inactive")</span></td><td>
             @if (person.Role == Roles.Administrator) { <span class="text-muted"><i class="bi bi-shield-lock"></i> Protected administrator</span> }
             else
             {

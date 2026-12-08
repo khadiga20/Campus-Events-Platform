@@ -56,8 +56,10 @@ public class OrganizerController(
 
     [Authorize(Roles = Roles.Organizer)]
     [HttpPost]
-    public async Task<IActionResult> Create(EventFormViewModel form)
+    public async Task<IActionResult> Create(EventFormViewModel form, string? submitAction = null)
     {
+        var submitForReview = string.Equals(submitAction, "submit", StringComparison.OrdinalIgnoreCase);
+
         if (ModelState.IsValid)
         {
             var uploadedImagePath = await SaveEventImageAsync(form.UploadImage);
@@ -70,8 +72,10 @@ public class OrganizerController(
 
             if (uploadedImagePath != null)
                 form.ImagePath = uploadedImagePath;
+            else if (form.RemoveImage)
+                form.ImagePath = "/images/event-default.svg";
 
-            var result = await events.CreateAsync(form, UserId);
+            var result = await events.CreateAsync(form, UserId, submitForReview);
 
             if (result.Success)
             {
@@ -138,8 +142,24 @@ public class OrganizerController(
         if (!IsAdmin && existingEvent.OrganizerId != UserId)
             return Forbid();
 
-        // Keep the existing image unless a new image is uploaded
-        form.ImagePath = existingEvent.ImagePath;
+        var libraryImageSelected = Request.Form.TryGetValue(nameof(EventFormViewModel.ImagePath), out var postedImagePath)
+            && ImagePolicy.IsAllowed(postedImagePath.ToString());
+
+        if (form.RemoveImage)
+        {
+            form.ImagePath = libraryImageSelected && postedImagePath.ToString() != "/images/event-default.svg"
+                ? postedImagePath.ToString()
+                : "/images/event-default.svg";
+        }
+        else if (libraryImageSelected)
+        {
+            form.ImagePath = postedImagePath.ToString();
+        }
+        else
+        {
+            // Preserve existing image (including custom uploads) unless replaced or removed
+            form.ImagePath = existingEvent.ImagePath;
+        }
 
         if (ModelState.IsValid)
         {
@@ -207,7 +227,7 @@ public class OrganizerController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Attendees(int id)
+    public async Task<IActionResult> Attendees(int id, string? returnUrl = null)
     {
         var item = await db.Events
             .AsNoTracking()
@@ -220,6 +240,11 @@ public class OrganizerController(
 
         if (!IsAdmin && item.OrganizerId != UserId)
             return Forbid();
+
+        ViewData["ReturnUrl"] = NavigationHelper.ResolveReturnUrl(
+            this,
+            returnUrl,
+            Url.Action(nameof(Events), "Organizer")!);
 
         return View(item);
     }
@@ -243,7 +268,7 @@ public class OrganizerController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> Attend(int id, int registrationId)
+    public async Task<IActionResult> Attend(int id, int registrationId, string? returnUrl = null)
     {
         var result = await registrations.MarkAttendanceAsync(
             id, registrationId, UserId, IsAdmin);
@@ -251,7 +276,7 @@ public class OrganizerController(
         TempData[result.Success ? "Success" : "Error"] =
             result.Message;
 
-        return RedirectToAction(nameof(Attendees), new { id });
+        return RedirectToAction(nameof(Attendees), new { id, returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null });
     }
 
 
@@ -286,10 +311,10 @@ public class OrganizerController(
 
         var allowedContentTypes = new[]
         {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    };
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        };
 
         if (!allowedContentTypes.Contains(file.ContentType.ToLowerInvariant()))
         {
@@ -300,8 +325,32 @@ public class OrganizerController(
             return null;
         }
 
+        // Validate file signature to prevent spoofed extensions/content-types
+        await using (var input = file.OpenReadStream())
+        {
+            var header = new byte[12];
+            var bytesRead = await input.ReadAsync(header.AsMemory(0, header.Length));
+            var isJpeg = bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+            var isPng = bytesRead >= 8 && header.Take(8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+            var isWebp = bytesRead >= 12 && header.Take(4).SequenceEqual("RIFF"u8.ToArray()) && header.Skip(8).Take(4).SequenceEqual("WEBP"u8.ToArray());
+
+            if (((extension is ".jpg" or ".jpeg") && !isJpeg) ||
+                (extension == ".png" && !isPng) ||
+                (extension == ".webp" && !isWebp))
+            {
+                ModelState.AddModelError(
+                    nameof(EventFormViewModel.UploadImage),
+                    "The uploaded file is not a valid JPG, PNG, or WEBP image.");
+
+                return null;
+            }
+        }
+
+        var webRoot = environment.WebRootPath
+                      ?? Path.Combine(environment.ContentRootPath, "wwwroot");
+
         var folder = Path.Combine(
-            environment.WebRootPath,
+            webRoot,
             "images",
             "events");
 

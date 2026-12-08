@@ -1,8 +1,16 @@
 @inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
 @{
     var signedIn = SignInManager.IsSignedIn(User);
-    var displayName = signedIn ? User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name : null;
-    var initials = string.IsNullOrWhiteSpace(displayName) ? "C" : string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    var currentUser = signedIn ? await UserManager.GetUserAsync(User) : null;
+    var displayName = signedIn
+        ? (!string.IsNullOrWhiteSpace(currentUser?.FullName)
+            ? currentUser.FullName
+            : User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name)
+        : null;
+    var avatarSrc = !string.IsNullOrWhiteSpace(currentUser?.ProfileImagePath)
+        ? Url.Content("~" + currentUser.ProfileImagePath)
+        : Url.Content("~/images/avatar-default.svg");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -66,7 +74,7 @@
                     @if (signedIn)
                     {
                         <a class="nav-user" asp-controller="Account" asp-action="Profile" title="Your profile">
-                            <span class="avatar" aria-hidden="true">@initials</span><span class="nav-user-name">@displayName</span>
+                            <span class="avatar"><img src="@avatarSrc" alt="@(displayName ?? "User") avatar" /></span><span class="nav-user-name">@displayName</span>
                         </a>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
                             <button type="submit" class="btn btn-ghost btn-sm"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</button>

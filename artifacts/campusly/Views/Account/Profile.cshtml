@@ -48,6 +48,35 @@
             </p>
         </header>
 
+        @if (Model.RequestedRole == Roles.Organizer && Model.ApprovalStatus != OrganizerApprovalStatus.NotRequired)
+        {
+            var statusClass = Model.ApprovalStatus switch
+            {
+                OrganizerApprovalStatus.Approved => "status-banner-approved",
+                OrganizerApprovalStatus.Rejected => "status-banner-rejected",
+                _ => "status-banner-pending"
+            };
+            var statusIcon = Model.ApprovalStatus switch
+            {
+                OrganizerApprovalStatus.Approved => "bi-check-circle-fill",
+                OrganizerApprovalStatus.Rejected => "bi-x-circle-fill",
+                _ => "bi-hourglass-split"
+            };
+            var statusText = Model.ApprovalStatus switch
+            {
+                OrganizerApprovalStatus.Approved => "Your Organizer account has been approved.",
+                OrganizerApprovalStatus.Rejected => "Your Organizer application was rejected.",
+                _ => "Your Organizer application is waiting for Admin approval."
+            };
+            <div class="status-banner @statusClass" role="status" style="margin-bottom:24px;">
+                <i class="bi @statusIcon" aria-hidden="true"></i>
+                <div>
+                    <strong>Organizer application status: @Model.ApprovalStatus</strong>
+                    <p>@statusText</p>
+                </div>
+            </div>
+        }
+
         <form asp-action="Profile"
               method="post"
               enctype="multipart/form-data"
@@ -67,16 +96,13 @@
                     <div class="profile-avatar">
                         @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
                         {
-                            <img src="@Model.ProfileImagePath"
+                            <img src="@Url.Content("~" + Model.ProfileImagePath)"
                                  alt="Profile picture" />
                         }
                         else
                         {
-                            <span>
-                                @(string.IsNullOrWhiteSpace(Model.FullName)
-                                    ? "C"
-                                    : Model.FullName.Trim()[0].ToString().ToUpper())
-                            </span>
+                            <img src="@Url.Content("~/images/avatar-default.svg")"
+                                 alt="Default profile avatar" />
                         }
                     </div>
 
@@ -87,7 +113,22 @@
 
                         <p>@Model.Email</p>
 
-                        <span class="profile-role">@roleLabel</span>
+                        <div class="profile-heading-actions">
+                            <span class="profile-role">@roleLabel</span>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+                            {
+                                <button type="submit"
+                                        formaction="@Url.Action("RemoveProfileImage", "Account")"
+                                        formmethod="post"
+                                        formnovalidate
+                                        class="btn btn-ghost btn-sm profile-remove-photo"
+                                        data-confirm="Remove your current profile picture?">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                    Remove Photo
+                                </button>
+                            }
+                        </div>
                     </div>
 
                 </div>

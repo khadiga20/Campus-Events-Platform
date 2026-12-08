@@ -452,26 +452,47 @@
   }
 
   
-  // Event form: image upload preview
+  // Event form: image upload preview and removal
   const fileInput = document.getElementById('UploadImage');
   const previewContainer = document.getElementById('uploadImagePreviewContainer');
   const preview = document.getElementById('uploadImagePreview');
+  const previewLabel = document.getElementById('uploadImagePreviewLabel');
+  const triggerText = document.getElementById('uploadImageTriggerText');
   const removeButton = document.getElementById('removeUploadedImage');
+  const removeIconButton = document.getElementById('removeUploadedImageIcon');
+  const removeImageFlag = document.getElementById('removeImageFlag');
   const errorMessage = document.getElementById('uploadImageError');
   const imageRadios = document.querySelectorAll('input[name="ImagePath"]');
+  const defaultLibraryRadio = document.querySelector('input[name="ImagePath"][value="/images/event-default.svg"]');
 
-  if (fileInput && previewContainer && preview &&
-      removeButton && errorMessage) {
+  if (fileInput && previewContainer && preview && errorMessage) {
 
     const maxSize = 5 * 1024 * 1024;
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
-    let previewUrl = null;
+    function clearPreview() {
+      preview.src = '';
+      previewContainer.style.display = 'none';
+      if (triggerText) {
+        triggerText.textContent = 'Choose image from device';
+      }
+    }
 
-   function clearPreview() {
-  preview.src = '';
-  previewContainer.style.display = 'none';
-}
+    function handleRemoveImage() {
+      fileInput.value = '';
+      errorMessage.hidden = true;
+      errorMessage.textContent = '';
+      if (removeImageFlag) {
+        removeImageFlag.value = 'true';
+      }
+      imageRadios.forEach(radio => {
+        radio.checked = false;
+      });
+      if (defaultLibraryRadio) {
+        defaultLibraryRadio.checked = true;
+      }
+      clearPreview();
+    }
 
     fileInput.addEventListener('change', function () {
       errorMessage.hidden = true;
@@ -511,43 +532,97 @@
         return;
       }
 
+      if (removeImageFlag) {
+        removeImageFlag.value = 'false';
+      }
+
       imageRadios.forEach(radio => {
         radio.checked = false;
       });
 
-      clearPreview();
+      const reader = new FileReader();
 
-const reader = new FileReader();
+      reader.onload = function (event) {
+        preview.src = event.target.result;
+        if (previewLabel) {
+          previewLabel.textContent = 'Selected image preview';
+        }
+        if (triggerText) {
+          triggerText.textContent = 'Replace image';
+        }
+        previewContainer.style.display = 'block';
+      };
 
-reader.onload = function (event) {
-  preview.src = event.target.result;
-  previewContainer.style.display = 'block';
-};
+      reader.onerror = function () {
+        errorMessage.textContent = 'Could not read the selected image.';
+        errorMessage.hidden = false;
+      };
 
-reader.onerror = function () {
-  errorMessage.textContent = 'Could not read the selected image.';
-  errorMessage.hidden = false;
-};
-
-reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
     });
 
-    removeButton.addEventListener('click', function () {
-      fileInput.value = '';
-      errorMessage.hidden = true;
-      clearPreview();
-    });
+    if (removeButton) {
+      removeButton.addEventListener('click', handleRemoveImage);
+    }
+
+    if (removeIconButton) {
+      removeIconButton.addEventListener('click', handleRemoveImage);
+    }
 
     imageRadios.forEach(radio => {
       radio.addEventListener('change', function () {
         if (radio.checked) {
           fileInput.value = '';
           errorMessage.hidden = true;
+          errorMessage.textContent = '';
+          if (removeImageFlag) {
+            removeImageFlag.value = 'false';
+          }
           clearPreview();
         }
       });
     });
   }
+
+  // Registration: toggle organizer approval hint & button label
+  const registerForm = document.querySelector('[data-register-form]');
+  if (registerForm) {
+    const roleInputs = registerForm.querySelectorAll('input[name="AccountType"]');
+    const organizerNote = document.getElementById('organizerApprovalNote');
+    const submitBtn = document.getElementById('registerSubmitBtn');
+
+    function syncAccountTypeUi() {
+      const selected = registerForm.querySelector('input[name="AccountType"]:checked');
+      const isOrganizer = selected && selected.value === 'Organizer';
+      if (organizerNote) {
+        organizerNote.hidden = !isOrganizer;
+      }
+      if (submitBtn) {
+        submitBtn.textContent = isOrganizer
+          ? 'Submit organizer application →'
+          : 'Create student account →';
+      }
+    }
+
+    roleInputs.forEach(input => input.addEventListener('change', syncAccountTypeUi));
+    syncAccountTypeUi();
+  }
+
+  // Password visibility toggle
+  document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    const wrapper = button.closest('.password-field');
+    const input = wrapper && wrapper.querySelector('input');
+    const icon = button.querySelector('i');
+    if (!input || !icon) return;
+
+    button.addEventListener('click', () => {
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      button.setAttribute('aria-pressed', String(!showing));
+      button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+    });
+  });
 
 
 })();

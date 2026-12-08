@@ -21,7 +21,7 @@ public class EventsController(DiscoveryService discovery, AppDbContext db, IRegi
         }));
 
     [HttpGet]
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id, string? returnUrl = null)
     {
         if (!configuration.IsConfigured) throw new DatabaseUnavailableException();
         var item = await db.Events.AsNoTracking().Include(e => e.Category).Include(e => e.Organizer).Include(e => e.Registrations).SingleOrDefaultAsync(e => e.Id == id);
@@ -29,15 +29,27 @@ public class EventsController(DiscoveryService discovery, AppDbContext db, IRegi
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var ownRegistration = item.Registrations.SingleOrDefault(r => r.StudentId == userId);
         if (item.Status != EventStatus.Published && !User.IsInRole(Roles.Administrator) && item.OrganizerId != userId && ownRegistration is null) return NotFound();
-        return View(new EventDetailsViewModel { Event = item, Registration = ownRegistration });
+
+        var fallbackUrl = item.Status == EventStatus.Published
+            ? Url.Action(nameof(Index), "Events")!
+            : User.IsInRole(Roles.Administrator)
+                ? Url.Action("Moderation", "Admin")!
+                : Url.Action("Events", "Organizer")!;
+
+        return View(new EventDetailsViewModel
+        {
+            Event = item,
+            Registration = ownRegistration,
+            ReturnUrl = NavigationHelper.ResolveReturnUrl(this, returnUrl, fallbackUrl)
+        });
     }
 
     [Authorize(Roles = Roles.Student), HttpPost]
-    public async Task<IActionResult> Register(int id)
+    public async Task<IActionResult> Register(int id, string? returnUrl = null)
     {
         var result = await registrations.RegisterAsync(id, User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         TempData[result.Success ? "Success" : "Error"] = result.Message;
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToAction(nameof(Details), new { id, returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null });
     }
 
     [Authorize(Roles = Roles.Student), HttpPost]

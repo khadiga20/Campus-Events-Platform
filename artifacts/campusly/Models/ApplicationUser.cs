@@ -28,5 +28,10 @@ public class ApplicationUser : IdentityUser
 
     public bool IsActive { get; set; } = true;
 
+    [Required, MaxLength(30)]
+    public string RequestedRole { get; set; } = Roles.Student;
+
+    public OrganizerApprovalStatus ApprovalStatus { get; set; } = OrganizerApprovalStatus.NotRequired;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

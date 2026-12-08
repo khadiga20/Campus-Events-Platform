@@ -43,6 +43,8 @@ public class EventFormViewModel : IValidatableObject
     // Optional image uploaded from the user's device
     public IFormFile? UploadImage { get; set; }
 
+    public bool RemoveImage { get; set; }
+
     public List<Category> Categories { get; set; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)

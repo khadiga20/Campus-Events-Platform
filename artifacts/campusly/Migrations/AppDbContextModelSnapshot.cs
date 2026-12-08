@@ -34,6 +34,13 @@ namespace Campusly.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("NotRequired");
+
                     b.Property<string>("Bio")
                         .HasColumnType("nvarchar(max)");
 
@@ -92,6 +99,13 @@ namespace Campusly.Migrations
 
                     b.Property<string>("ProfileImagePath")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestedRole")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("Student");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");

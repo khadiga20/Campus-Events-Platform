@@ -3,16 +3,46 @@
 <section class="auth-shell">
     <div class="auth-art" style="background-image:linear-gradient(0deg,#172554ed,#17255420),url('@Url.Content("~/images/hero.jpg")')"><h2>Make university<br />more than lectures.</h2><p>A new skill. A new friend. A new favourite memory. Start here.</p></div>
     <div class="auth-panel"><div class="auth-card">
-        <span class="eyebrow">A LITTLE CURIOUS? YOU BELONG HERE.</span><h1 class="page-title">Find your community.</h1><p class="page-sub">Create a free student account.</p>
-        <form asp-action="Register" method="post" class="form">
+        <span class="eyebrow">A LITTLE CURIOUS? YOU BELONG HERE.</span><h1 class="page-title">Find your community.</h1><p class="page-sub">Choose how you want to join Campusly.</p>
+        <form asp-action="Register" method="post" class="form" data-register-form>
             <div asp-validation-summary="All"></div>
+            <div class="field">
+                <span class="label">Register as</span>
+                <div class="role-picker" role="radiogroup" aria-label="Account type">
+                    <label class="role-option">
+                        <input asp-for="AccountType" type="radio" value="@Roles.Student" id="roleStudent" />
+                        <span class="role-option-card">
+                            <span class="role-option-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+                            <span class="role-option-copy">
+                                <strong>Student</strong>
+                                <small>Discover events and reserve your seat.</small>
+                            </span>
+                        </span>
+                    </label>
+                    <label class="role-option">
+                        <input asp-for="AccountType" type="radio" value="@Roles.Organizer" id="roleOrganizer" />
+                        <span class="role-option-card">
+                            <span class="role-option-icon"><i class="bi bi-calendar2-check-fill" aria-hidden="true"></i></span>
+                            <span class="role-option-copy">
+                                <strong>Organizer</strong>
+                                <small>Apply to create &amp; manage campus events.</small>
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                <span asp-validation-for="AccountType"></span>
+                <p class="policy-note" id="organizerApprovalNote" @(Model.AccountType == Roles.Organizer ? null : "hidden")>
+                    Organizer applications require Admin approval before Organizer permissions are activated. Until approved, your account has Student access.
+                </p>
+            </div>
             <div class="field"><label asp-for="FullName"></label><input asp-for="FullName" autocomplete="name" minlength="2" maxlength="100" required /><span asp-validation-for="FullName"></span></div>
             <div class="field"><label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="email" required /><span asp-validation-for="Email"></span></div>
-            <div class="field"><label asp-for="Password"></label><input asp-for="Password" autocomplete="new-password" minlength="10" required /><span asp-validation-for="Password"></span><p class="hint">At least 10 characters with uppercase, lowercase, a number, and a symbol.</p></div>
-            <div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" minlength="10" required /><span asp-validation-for="ConfirmPassword"></span></div>
-            <button class="btn btn-primary btn-block" type="submit">Create student account →</button>
+            <div class="field"><label asp-for="Password"></label><div class="password-field"><input asp-for="Password" autocomplete="new-password" minlength="10" required /><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-password-toggle><i class="bi bi-eye" aria-hidden="true"></i></button></div><span asp-validation-for="Password"></span><p class="hint">At least 10 characters with uppercase, lowercase, a number, and a symbol.</p></div>
+            <div class="field"><label asp-for="ConfirmPassword"></label><div class="password-field"><input asp-for="ConfirmPassword" autocomplete="new-password" minlength="10" required /><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-password-toggle><i class="bi bi-eye" aria-hidden="true"></i></button></div><span asp-validation-for="ConfirmPassword"></span></div>
+            <button class="btn btn-primary btn-block" type="submit" id="registerSubmitBtn">
+                @(Model.AccountType == Roles.Organizer ? "Submit organizer application →" : "Create student account →")
+            </button>
         </form>
         <p class="auth-note">Already part of the community? <a asp-action="Login">Log in</a></p>
-        <p class="hint">Organizing events? An administrator can grant organizer access after you join.</p>
     </div></div>
 </section>

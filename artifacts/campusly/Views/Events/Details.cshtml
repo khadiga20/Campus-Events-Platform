@@ -3,10 +3,13 @@
     var item = Model.Event;
     var seats = item.RemainingSeats;
     var registered = Model.Registration is { Status: RegistrationStatus.Registered or RegistrationStatus.Attended };
+    var backUrl = Model.ReturnUrl ?? Url.Action("Index", "Events");
     ViewData["Title"] = item.Title;
 }
 <section class="page"><div class="container">
-    <a asp-action="Index" class="btn btn-ghost btn-sm">← Back to events</a>
+    <div class="page-top-bar">
+        <a href="@backUrl" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</a>
+    </div>
     <div class="detail-hero"><img src="@Url.Content("~" + item.ImagePath)" alt="@item.Title" /></div>
     <div class="layout-aside">
         <div class="stack">
@@ -34,11 +37,14 @@
             else if (seats == 0) { <button class="btn btn-ghost btn-block" disabled>Event full</button> }
             else if (User.Identity?.IsAuthenticated != true)
             {
-                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Events", new { id = item.Id })" class="btn btn-primary btn-block">Log in to register →</a>
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Events", new { id = item.Id, returnUrl = Model.ReturnUrl })" class="btn btn-primary btn-block">Log in to register →</a>
             }
             else if (User.IsInRole(Roles.Student))
             {
-                <form asp-action="Register" asp-route-id="@item.Id" method="post"><button class="btn btn-primary btn-block">Register now →</button></form>
+                <form asp-action="Register" asp-route-id="@item.Id" method="post">
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <button class="btn btn-primary btn-block">Register now →</button>
+                </form>
             }
             else { <p class="policy-note">Event registration is available to student accounts.</p> }
             @if (Model.Registration?.Status == RegistrationStatus.Registered && (item.StartDate > DateTime.UtcNow || item.Status == EventStatus.Cancelled))

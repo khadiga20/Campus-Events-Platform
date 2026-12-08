@@ -13,6 +13,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(u => u.RequestedRole).HasMaxLength(30).HasDefaultValue(Models.Roles.Student);
+            entity.Property(u => u.ApprovalStatus).HasConversion<string>().HasMaxLength(30).HasDefaultValue(OrganizerApprovalStatus.NotRequired);
+        });
         builder.Entity<Event>(entity =>
         {
             entity.Ignore(e => e.RemainingSeats);

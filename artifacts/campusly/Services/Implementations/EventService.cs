@@ -7,14 +7,20 @@ namespace Campusly.Services.Implementations;
 
 public class EventService(IEventRepository repository) : IEventService
 {
-    public async Task<OperationResult> CreateAsync(EventFormViewModel form, string organizerId)
+    public async Task<OperationResult> CreateAsync(EventFormViewModel form, string organizerId, bool submitForReview = false)
     {
         var error = await ValidateAsync(form);
         if (error != null) return OperationResult.Fail(error);
-        var item = new Event { OrganizerId = organizerId };
+        var item = new Event
+        {
+            OrganizerId = organizerId,
+            Status = submitForReview ? EventStatus.PendingApproval : EventStatus.Draft
+        };
         Copy(form, item);
         await repository.AddAsync(item);
-        return OperationResult.Ok("Event saved as a draft. Submit it when you're ready for review.");
+        return OperationResult.Ok(submitForReview
+            ? "Event submitted for administrator review. Students can register once it is approved."
+            : "Event saved as a draft. Submit it when you're ready for review.");
     }
 
     public Task<OperationResult> UpdateAsync(EventFormViewModel form, string actorId, bool isAdmin) => repository.MutateAsync(form.Id, async item =>

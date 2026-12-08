@@ -1,9 +1,10 @@
 
 using System.ComponentModel.DataAnnotations;
+using Campusly.Models;
 
 namespace Campusly.ViewModels;
 
-public class RegisterViewModel
+public class RegisterViewModel : IValidatableObject
 {
     [Required(ErrorMessage = "Please enter your full name.")]
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 100 characters.")]
@@ -13,6 +14,10 @@ public class RegisterViewModel
     [Required(ErrorMessage = "Please enter your email address.")]
     [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
     public string Email { get; set; } = "";
+
+    [Required(ErrorMessage = "Please choose an account type.")]
+    [Display(Name = "Account type")]
+    public string AccountType { get; set; } = Roles.Student;
 
     [Required(ErrorMessage = "Please enter a password.")]
     [MinLength(10, ErrorMessage = "Password must be at least 10 characters.")]
@@ -26,4 +31,14 @@ public class RegisterViewModel
     [DataType(DataType.Password)]
     [Display(Name = "Confirm password")]
     public string ConfirmPassword { get; set; } = "";
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (AccountType is not (Roles.Student or Roles.Organizer))
+        {
+            yield return new ValidationResult(
+                "Please choose either Student or Organizer.",
+                [nameof(AccountType)]);
+        }
+    }
 }

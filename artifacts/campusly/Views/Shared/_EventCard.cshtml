@@ -1,4 +1,7 @@
 @model Event
+@{
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
 <article class="event-card">
     <div class="event-media">
         <img src="@Url.Content("~" + Model.ImagePath)" alt="@Model.Title" loading="lazy" />
@@ -6,7 +9,7 @@
     </div>
     <div class="event-body">
         <div class="event-meta-top"><span class="badge badge-muted">@Model.Category.Name</span><span class="seats">@(Model.RemainingSeats > 0 ? $"{Model.RemainingSeats} seats left" : "Full")</span></div>
-        <h3 class="event-title"><a class="stretched" asp-controller="Events" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a></h3>
+        <h3 class="event-title"><a class="stretched" asp-controller="Events" asp-action="Details" asp-route-id="@Model.Id" asp-route-returnUrl="@currentUrl">@Model.Title</a></h3>
         <p class="event-desc">@Model.ShortDescription</p>
         <ul class="event-facts">
             <li><i class="bi bi-clock"></i> @Model.StartDate.ToString("ddd, MMM d · HH:mm") UTC</li>

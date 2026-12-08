@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Campusly.Models;
 using Microsoft.AspNetCore.Http;
 
 namespace Campusly.ViewModels;
@@ -36,6 +37,10 @@ public class ProfileViewModel
     public IFormFile? ProfileImage { get; set; }
 
     public string Role { get; set; } = "";
+
+    public string RequestedRole { get; set; } = Roles.Student;
+
+    public OrganizerApprovalStatus ApprovalStatus { get; set; } = OrganizerApprovalStatus.NotRequired;
 
     public int RegisteredEvents { get; set; }
 

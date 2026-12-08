@@ -25,6 +25,27 @@ public class EventServiceTests
     }
 
     [Fact]
+    public async Task CreatesAndSubmitsEventDirectlyForAdminReview()
+    {
+        var repository = new FakeEvents();
+        var result = await new EventService(repository).CreateAsync(ValidForm(), "organizer", submitForReview: true);
+        Assert.True(result.Success);
+        Assert.Equal("organizer", repository.Item!.OrganizerId);
+        Assert.Equal(EventStatus.PendingApproval, repository.Item.Status);
+    }
+
+    [Fact]
+    public async Task DirectSubmissionRejectsInvalidEventData()
+    {
+        var form = ValidForm();
+        form.EndDate = form.StartDate.AddHours(-1);
+        var repository = new FakeEvents();
+        var result = await new EventService(repository).CreateAsync(form, "organizer", submitForReview: true);
+        Assert.False(result.Success);
+        Assert.Null(repository.Item);
+    }
+
+    [Fact]
     public async Task RejectsInvalidEventData()
     {
         var form = ValidForm(); form.EndDate = form.StartDate.AddHours(-1);

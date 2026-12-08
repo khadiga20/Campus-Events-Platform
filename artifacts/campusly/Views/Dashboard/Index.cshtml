@@ -1,11 +1,42 @@
 @model DashboardViewModel
-@{ ViewData["Title"] = Model.Role + " dashboard"; }
+@{
+    ViewData["Title"] = Model.Role + " dashboard";
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
 <section class="page"><div class="container">
     <partial name="_ManagementNav" />
     <header class="page-header page-actions"><div><span class="eyebrow">@Model.Role.ToUpperInvariant() SPACE</span><h1 class="page-title">Your campus, at a glance.</h1><p class="page-sub">@(Model.Role == Roles.Student ? "The experiences you've made time for." : "Everything you need to bring your campus together.")</p></div>
         @if (Model.Role != Roles.Student) { <a asp-controller="Organizer" asp-action="Create" class="btn btn-primary">+ Create event</a> }
         else { <a asp-controller="Events" asp-action="Index" class="btn btn-primary">Explore events →</a> }
     </header>
+    @if (Model.RequestedRole == Roles.Organizer && Model.ApprovalStatus != OrganizerApprovalStatus.NotRequired)
+    {
+        var statusClass = Model.ApprovalStatus switch
+        {
+            OrganizerApprovalStatus.Approved => "status-banner-approved",
+            OrganizerApprovalStatus.Rejected => "status-banner-rejected",
+            _ => "status-banner-pending"
+        };
+        var statusIcon = Model.ApprovalStatus switch
+        {
+            OrganizerApprovalStatus.Approved => "bi-check-circle-fill",
+            OrganizerApprovalStatus.Rejected => "bi-x-circle-fill",
+            _ => "bi-hourglass-split"
+        };
+        var statusText = Model.ApprovalStatus switch
+        {
+            OrganizerApprovalStatus.Approved => "Your Organizer account has been approved.",
+            OrganizerApprovalStatus.Rejected => "Your Organizer application was rejected.",
+            _ => "Your Organizer application is waiting for Admin approval."
+        };
+        <div class="status-banner @statusClass" role="status">
+            <i class="bi @statusIcon" aria-hidden="true"></i>
+            <div>
+                <strong>Organizer application status: @Model.ApprovalStatus</strong>
+                <p>@statusText</p>
+            </div>
+        </div>
+    }
     <div class="stat-cards">@foreach (var stat in Model.Statistics) { <article class="stat-card"><div class="label">@stat.Key</div><div class="value">@stat.Value</div></article> }</div>
     @if (Model.Role == Roles.Student)
     {
@@ -22,7 +53,7 @@
                     @if (registration.Event.Status == EventStatus.Cancelled) { <span class="badge badge-cancelled">Event cancelled</span> }
                     <h3>@registration.Event.Title</h3><p>@registration.Event.StartDate.ToString("ddd, dd MMM yyyy · HH:mm") UTC · @registration.Event.Venue</p>
                 </div>
-                <div class="actions"><a asp-controller="Events" asp-action="Details" asp-route-id="@registration.EventId" class="btn btn-ghost btn-sm">Details →</a>
+                <div class="actions"><a asp-controller="Events" asp-action="Details" asp-route-id="@registration.EventId" asp-route-returnUrl="@currentUrl" class="btn btn-ghost btn-sm">Details →</a>
                     @if (registration.Status == RegistrationStatus.Registered && (registration.Event.StartDate > DateTime.UtcNow || registration.Event.Status == EventStatus.Cancelled))
                     { <form asp-controller="Events" asp-action="CancelRegistration" asp-route-id="@registration.EventId" method="post" data-confirm="Cancel this registration? Your seat will be released."><button class="btn btn-danger btn-sm">Cancel</button></form> }
                 </div>

@@ -14,7 +14,30 @@
     var featured = Model.Events.Take(6).ToList();
     var lead = featured.FirstOrDefault();
     var rest = featured.Skip(1).ToList();
-    var icons = new[] { "bi-cpu", "bi-palette", "bi-trophy", "bi-people", "bi-mic", "bi-briefcase", "bi-music-note-beamed", "bi-globe2", "bi-heart-pulse", "bi-book" };
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+
+    (string Icon, string Tone) CategoryStyle(string name, int index)
+    {
+        var lower = (name ?? "").ToLowerInvariant();
+        if (lower.Contains("tech") || lower.Contains("code") || lower.Contains("ai") || lower.Contains("cyber"))
+            return ("bi-cpu-fill", "cat-tone-blue");
+        if (lower.Contains("art") || lower.Contains("culture") || lower.Contains("music") || lower.Contains("design") || lower.Contains("photo"))
+            return ("bi-palette-fill", "cat-tone-coral");
+        if (lower.Contains("sport") || lower.Contains("wellness") || lower.Contains("fitness") || lower.Contains("health"))
+            return ("bi-trophy-fill", "cat-tone-emerald");
+        if (lower.Contains("career") || lower.Contains("growth") || lower.Contains("business") || lower.Contains("startup") || lower.Contains("job"))
+            return ("bi-briefcase-fill", "cat-tone-indigo");
+        if (lower.Contains("community") || lower.Contains("social") || lower.Contains("club") || lower.Contains("volunteer"))
+            return ("bi-people-fill", "cat-tone-amber");
+        if (lower.Contains("academic") || lower.Contains("study") || lower.Contains("science") || lower.Contains("research") || lower.Contains("book"))
+            return ("bi-mortarboard-fill", "cat-tone-sky");
+        if (lower.Contains("sustain") || lower.Contains("green") || lower.Contains("environ"))
+            return ("bi-tree-fill", "cat-tone-emerald");
+
+        var fallbackIcons = new[] { "bi-stars", "bi-compass-fill", "bi-megaphone-fill", "bi-globe2", "bi-lightning-charge-fill", "bi-bookmark-star-fill" };
+        var fallbackTones = new[] { "cat-tone-blue", "cat-tone-indigo", "cat-tone-coral", "cat-tone-emerald", "cat-tone-amber", "cat-tone-sky" };
+        return (fallbackIcons[index % fallbackIcons.Length], fallbackTones[index % fallbackTones.Length]);
+    }
     string Img(string? p) => Url.Content("~" + (string.IsNullOrWhiteSpace(p) ? "/images/event-default.svg" : p));
 }
 
@@ -49,7 +72,7 @@
             </div>
             @if (lead != null)
             {
-                <a class="float-card float-a" asp-controller="Events" asp-action="Details" asp-route-id="@lead.Id">
+                <a class="float-card float-a" asp-controller="Events" asp-action="Details" asp-route-id="@lead.Id" asp-route-returnUrl="@currentUrl">
                     <span class="date-tile"><b>@lead.StartDate.ToString("dd")</b><small>@lead.StartDate.ToString("MMM")</small></span>
                     <span><small class="muted">Up next</small><strong>@lead.Title</strong></span>
                 </a>
@@ -145,7 +168,7 @@
         {
             <div class="featured-grid">
                 <article class="event-card event-lead reveal">
-                    <a class="event-media" asp-controller="Events" asp-action="Details" asp-route-id="@lead.Id" tabindex="-1" aria-hidden="true">
+                    <a class="event-media" asp-controller="Events" asp-action="Details" asp-route-id="@lead.Id" asp-route-returnUrl="@currentUrl" tabindex="-1" aria-hidden="true">
                         <img src="@Img(lead.ImagePath)" alt="" loading="lazy" />
                     </a>
                     <div class="event-body">
@@ -154,7 +177,7 @@
                             @if (lead.RemainingSeats <= 0) { <span class="badge badge-full">Full</span> }
                             else if (lead.RemainingSeats <= 10) { <span class="badge badge-warn">@lead.RemainingSeats seats left</span> }
                         </div>
-                        <h3 class="event-title"><a asp-controller="Events" asp-action="Details" asp-route-id="@lead.Id" class="stretched">@lead.Title</a></h3>
+                        <h3 class="event-title"><a asp-controller="Events" asp-action="Details" asp-route-id="@lead.Id" asp-route-returnUrl="@currentUrl" class="stretched">@lead.Title</a></h3>
                         <p class="event-desc">@lead.ShortDescription</p>
                         <ul class="event-facts">
                             <li><i class="bi bi-calendar-event" aria-hidden="true"></i> @lead.StartDate.ToString("ddd, dd MMM · HH:mm") UTC</li>
@@ -176,7 +199,7 @@
                                 @if (e.RemainingSeats <= 0) { <span class="badge badge-full">Full</span> }
                                 else { <span class="seats">@e.RemainingSeats seats left</span> }
                             </div>
-                            <h3 class="event-title"><a asp-controller="Events" asp-action="Details" asp-route-id="@e.Id" class="stretched">@e.Title</a></h3>
+                            <h3 class="event-title"><a asp-controller="Events" asp-action="Details" asp-route-id="@e.Id" asp-route-returnUrl="@currentUrl" class="stretched">@e.Title</a></h3>
                             <ul class="event-facts">
                                 <li><i class="bi bi-clock" aria-hidden="true"></i> @e.StartDate.ToString("ddd HH:mm") UTC</li>
                                 <li><i class="bi bi-geo-alt" aria-hidden="true"></i> @e.Venue</li>
@@ -203,11 +226,20 @@
             <div class="cat-grid">
                 @foreach (var (c, i) in Model.Categories.Select((c, i) => (c, i)))
                 {
-                    <a class="cat-card reveal" style="--d:@(40 * i)ms" asp-controller="Events" asp-action="Index" asp-route-categoryId="@c.Id">
-                        <span class="cat-icon"><i class="bi @icons[i % icons.Length]" aria-hidden="true"></i></span>
-                        <span class="cat-name">@c.Name</span>
-                        @if (!string.IsNullOrWhiteSpace(c.Description)) { <span class="cat-desc">@c.Description</span> }
-                        <i class="bi bi-arrow-up-right cat-go" aria-hidden="true"></i>
+                    var style = CategoryStyle(c.Name, i);
+                    <a class="cat-card @style.Tone reveal" style="--d:@(40 * i)ms" asp-controller="Events" asp-action="Index" asp-route-categoryId="@c.Id">
+                        <div class="cat-card-top">
+                            <span class="cat-icon"><i class="bi @style.Icon" aria-hidden="true"></i></span>
+                            <span class="cat-go" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+                        </div>
+                        <div class="cat-card-body">
+                            <h3 class="cat-name">@c.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(c.Description))
+                            {
+                                <p class="cat-desc">@c.Description</p>
+                            }
+                        </div>
+                        <span class="cat-cta">Explore events <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                     </a>
                 }
             </div>

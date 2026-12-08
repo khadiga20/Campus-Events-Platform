@@ -68,7 +68,15 @@ public class DbInitializer(AppDbContext db, UserManager<ApplicationUser> users, 
         var user = await users.FindByEmailAsync(email);
         if (user is null)
         {
-            user = new ApplicationUser { Email = email, UserName = email, FullName = name, EmailConfirmed = true };
+            user = new ApplicationUser
+            {
+                Email = email,
+                UserName = email,
+                FullName = name,
+                EmailConfirmed = true,
+                RequestedRole = role,
+                ApprovalStatus = role == Roles.Organizer ? OrganizerApprovalStatus.Approved : OrganizerApprovalStatus.NotRequired
+            };
             Ensure(await users.CreateAsync(user, password));
         }
         if (!await users.IsInRoleAsync(user, role)) Ensure(await users.AddToRoleAsync(user, role));

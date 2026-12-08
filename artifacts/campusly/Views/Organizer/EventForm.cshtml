@@ -3,6 +3,10 @@
 
 @{
     ViewData["Title"] = Model.Id == 0 ? "Create an event" : "Edit your event";
+    var hasExistingNonDefaultImage = Model.Id != 0
+        && !Model.RemoveImage
+        && !string.IsNullOrWhiteSpace(Model.ImagePath)
+        && Model.ImagePath != "/images/event-default.svg";
 }
 
 <section class="page">
@@ -27,6 +31,7 @@
                 <div asp-validation-summary="All"></div>
 
                 <input asp-for="Id" type="hidden" />
+                <input asp-for="RemoveImage" type="hidden" id="removeImageFlag" />
 
                 <div class="field">
                     <label asp-for="Title">Event title</label>
@@ -149,9 +154,12 @@
                         Choose an image from your device. JPG, PNG or WEBP · Maximum 5 MB.
                     </p>
 
-                    <label for="UploadImage" class="btn btn-ghost">
-                        Choose image from device
-                    </label>
+                    <div class="image-upload-controls">
+                        <label for="UploadImage" class="btn btn-ghost">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span id="uploadImageTriggerText">@(hasExistingNonDefaultImage ? "Replace image" : "Choose image from device")</span>
+                        </label>
+                    </div>
 
                     <input asp-for="UploadImage"
                            id="UploadImage"
@@ -162,20 +170,32 @@
                     <span asp-validation-for="UploadImage"></span>
 
                     <div id="uploadImagePreviewContainer"
-                         style="display:none; margin-top:16px;">
+                         class="image-preview-box"
+                         style="@(hasExistingNonDefaultImage ? "display:block;" : "display:none;")">
 
-                        <p class="hint">Selected image preview</p>
+                        <p class="hint" id="uploadImagePreviewLabel">
+                            @(hasExistingNonDefaultImage ? "Current event image" : "Selected image preview")
+                        </p>
 
-                        <img id="uploadImagePreview"
-                             src=""
-                             alt="Selected event image preview"
-                             style="display:block; width:100%; max-width:420px; max-height:240px; object-fit:cover; border-radius:12px;" />
+                        <div class="image-preview-frame">
+                            <img id="uploadImagePreview"
+                                 src="@(hasExistingNonDefaultImage ? Url.Content("~" + Model.ImagePath) : "")"
+                                 alt="Event image preview" />
+
+                            <button type="button"
+                                    id="removeUploadedImageIcon"
+                                    class="image-preview-close"
+                                    aria-label="Remove image"
+                                    title="Remove image">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
 
                         <button type="button"
                                 id="removeUploadedImage"
-                                class="btn btn-ghost"
-                                style="margin-top:10px;">
-                            Remove selected image
+                                class="btn btn-ghost btn-sm image-preview-remove">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            Remove image
                         </button>
                     </div>
 
@@ -211,15 +231,32 @@
                 </fieldset>
 
                 <p class="policy-note">
-                    New events are saved as drafts. Submit your draft from My Events
-                    for administrator approval. Editing a published event returns
-                    it to review. Students can register only after approval.
+                    @if (Model.Id == 0)
+                    {
+                        <text>Submit your event directly for administrator review, or save it as a draft to finish later. Students can register once approved.</text>
+                    }
+                    else
+                    {
+                        <text>Save your edits below. Editing a published event returns it to administrator review before updates go live.</text>
+                    }
                 </p>
 
                 <div class="actions">
-                    <button class="btn btn-primary" type="submit">
-                        @(Model.Id == 0 ? "Save draft" : "Save changes") →
-                    </button>
+                    @if (Model.Id == 0)
+                    {
+                        <button class="btn btn-primary" type="submit" name="submitAction" value="submit">
+                            Submit event →
+                        </button>
+                        <button class="btn btn-ghost" type="submit" name="submitAction" value="draft">
+                            Save as draft
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-primary" type="submit">
+                            Save changes →
+                        </button>
+                    }
 
                     <a asp-action="Events" class="btn btn-ghost">Go back</a>
                 </div>
@@ -227,5 +264,3 @@
         </div>
     </div>
 </section>
-
-<script src="~/js/site.js" asp-append-version="true"></script>

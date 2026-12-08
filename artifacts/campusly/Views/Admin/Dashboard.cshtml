@@ -86,6 +86,78 @@
             </a>
         </section>
 
+        <!-- Organizer Registration Requests -->
+        <section class="admin-section" id="organizer-requests">
+            <div class="admin-section-heading admin-heading-action">
+                <div>
+                    <span class="admin-section-label">ACCOUNT APPROVALS</span>
+                    <h2>Organizer registration requests</h2>
+                    <p>Review users who requested Organizer access before granting organizer permissions.</p>
+                </div>
+
+                @if (Model.OrganizerRequests.Count > 0)
+                {
+                    <span class="badge badge-pendingapproval">@Model.OrganizerRequests.Count pending</span>
+                }
+            </div>
+
+            @if (Model.OrganizerRequests.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-art"><i class="bi bi-person-check"></i></div>
+                    <h3>No pending organizer requests</h3>
+                    <p>New organizer registration applications will appear here for your review.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Requested role</th>
+                                <th>Registered · UTC</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var req in Model.OrganizerRequests)
+                            {
+                                <tr>
+                                    <td><strong>@req.FullName</strong></td>
+                                    <td>@req.Email</td>
+                                    <td><span class="badge">@req.RequestedRole</span></td>
+                                    <td>@req.RegisteredAt.ToString("dd MMM yyyy · HH:mm")</td>
+                                    <td><span class="badge badge-pendingapproval">@req.ApprovalStatus</span></td>
+                                    <td>
+                                        <div class="actions">
+                                            <form asp-controller="Admin"
+                                                  asp-action="ApproveOrganizer"
+                                                  asp-route-id="@req.Id"
+                                                  method="post"
+                                                  data-confirm="Approve @req.FullName as an Organizer? They will gain permission to create and manage events.">
+                                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                            </form>
+                                            <form asp-controller="Admin"
+                                                  asp-action="RejectOrganizer"
+                                                  asp-route-id="@req.Id"
+                                                  method="post"
+                                                  data-confirm="Reject @req.FullName's Organizer application? They will keep Student permissions only.">
+                                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
         <!-- Statistics -->
         <section class="admin-section">
             <div class="admin-section-heading">

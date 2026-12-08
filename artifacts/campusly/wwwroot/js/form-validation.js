@@ -24,6 +24,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         form.addEventListener("submit", function (event) {
+            if (event.submitter && event.submitter.formNoValidate) {
+                return;
+            }
+
             let firstInvalid = null;
 
             fields.forEach(function (field) {
