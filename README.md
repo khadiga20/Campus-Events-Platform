@@ -14,37 +14,40 @@ Campus activities are often announced across disconnected groups and channels. C
 
 ## Required stack
 
-- C#, **.NET 10**, **ASP.NET Core MVC**, Razor Views, HTML/CSS and vanilla JavaScript.
-- **ASP.NET Core Identity** and cookie authentication.
-- **Entity Framework Core**, LINQ, async operations, dependency injection.
-- **Microsoft SQL Server only**. No SQLite, PostgreSQL, in-memory runtime database, React application, or Node backend is used by Campusly.
-- xUnit tests and Mermaid engineering diagrams.
-- Bootstrap Icons; custom responsive styles.
+* C#, **.NET 10**, **ASP.NET Core MVC**, Razor Views, HTML/CSS and vanilla JavaScript.
+* **ASP.NET Core Identity** and cookie authentication.
+* **Entity Framework Core**, LINQ, async operations, dependency injection.
+* **Microsoft SQL Server only**. No SQLite, PostgreSQL, in-memory runtime database, React application, or Node backend is used by Campusly.
+* xUnit tests and Mermaid engineering diagrams.
+* Bootstrap Icons; custom responsive styles.
 
 `artifacts/campusly` is the actual application. All requests are handled by MVC controllers and server-rendered Razor views. The downloadable ZIP contains only the .NET solution, source, local assets, tests, tooling manifest, and documentation; **Node.js, pnpm, Replit, and Docker are not required to run it**. The online preview's surrounding template is not part of the Windows download.
 
 ## Features
 
 ### Students
-- Public student-only account creation, login, logout and editable profile name.
-- Published event discovery with combined title/description/venue search, category, date, upcoming and available-seat filters.
-- Event details, registration, cancellation and re-registration.
-- Personal dashboard showing only the signed-in student's registrations, upcoming/completed events, and cancellations.
+
+* Public student-only account creation, login, logout and editable profile name.
+* Published event discovery with combined title/description/venue search, category, date, upcoming and available-seat filters.
+* Event details, registration, cancellation and re-registration.
+* Personal dashboard showing only the signed-in student's registrations, upcoming/completed events, and cancellations.
 
 ### Organizers
-- Own-event dashboard and statistics.
-- Create drafts; edit; submit for administrator review; cancel events.
-- Select event photography from the included local image library.
-- See only their own event attendees and registrations; mark attendance after an event starts.
-- Delete only unused drafts/rejected events. Registration history is preserved.
+
+* Own-event dashboard and statistics.
+* Create drafts; edit; submit for administrator review; cancel events.
+* Select event photography from the included local image library.
+* See only their own event attendees and registrations; mark attendance after an event starts.
+* Delete only unused drafts/rejected events. Registration history is preserved.
 
 ### Administrators
-- Database-derived platform totals, recent events and registrations.
-- Approve-and-publish or reject pending events.
-- Manage all events, complete past published events, and inspect attendee lists.
-- Manage student/organizer roles and account activation.
-- Create/edit/deactivate categories; delete unused categories.
-- Administrator accounts cannot be deactivated or demoted through the web UI.
+
+* Database-derived platform totals, recent events and registrations.
+* Approve-and-publish or reject pending events.
+* Manage all events, complete past published events, and inspect attendee lists.
+* Manage student/organizer roles and account activation.
+* Create/edit/deactivate categories; delete unused categories.
+* Administrator accounts cannot be deactivated or demoted through the web UI.
 
 ## Repository structure
 
@@ -77,7 +80,7 @@ docs/                      Diagrams, workflow verification, image provenance
 1. Windows and Visual Studio with **.NET 10 support** and the **ASP.NET and web development** workload (Visual Studio 2026 or newer).
 2. .NET 10 SDK (`dotnet --info`).
 3. Your existing **SQL Server Express**, with `SQL Server (SQLEXPRESS)` running.
-4. The Windows account running Visual Studio must be able to connect to `RANIA\SQLEXPRESS` using **Windows Authentication**. SQL Server Management Studio (SSMS) is useful to check this.
+4. The Windows account running Visual Studio must be able to connect to `RANIA\\SQLEXPRESS` using **Windows Authentication**. SQL Server Management Studio (SSMS) is useful to check this.
 
 ```sh
 dotnet restore Campusly.sln
@@ -93,18 +96,18 @@ Extract the ZIP first; do not open the solution from inside the archive. Open **
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=RANIA\\SQLEXPRESS;Database=Campusly;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;"
+    "DefaultConnection": "Server=RANIA\\\\SQLEXPRESS;Database=Campusly;Trusted\_Connection=True;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;"
   },
   "Seed": { "Password": "" }
 }
 ```
 
-- `Trusted_Connection=True` uses your Windows identity; **no SQL username or password** is needed.
-- `\\` represents a single backslash inside JSON. SSMS uses `RANIA\SQLEXPRESS`.
-- `TrustServerCertificate=True` is intentional for **local development only**, where SQL Express commonly uses a self-signed certificate.
-- The app creates/uses a database named `Campusly`, not the SQL system databases.
-- No internet-exposed SQL port, cloud firewall rule, or remote database is needed for local use.
-- The **http** and **https** launch profiles set `ASPNETCORE_ENVIRONMENT=Development`, so the development configuration and local User Secrets are loaded.
+* `Trusted\_Connection=True` uses your Windows identity; **no SQL username or password** is needed.
+* `\\\\` represents a single backslash inside JSON. SSMS uses `RANIA\\SQLEXPRESS`.
+* `TrustServerCertificate=True` is intentional for **local development only**, where SQL Express commonly uses a self-signed certificate.
+* The app creates/uses a database named `Campusly`, not the SQL system databases.
+* No internet-exposed SQL port, cloud firewall rule, or remote database is needed for local use.
+* The **http** and **https** launch profiles set `ASPNETCORE\_ENVIRONMENT=Development`, so the development configuration and local User Secrets are loaded.
 
 ### Set the demo password locally
 
@@ -134,7 +137,7 @@ If your Windows account can create databases, migration creates `Campusly`. Othe
 EF CLI alternative (uses the same development configuration and local User Secrets):
 
 ```powershell
-$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:ASPNETCORE\_ENVIRONMENT = "Development"
 dotnet ef database update --project artifacts/campusly
 ```
 
@@ -148,12 +151,12 @@ Seeding does **not** run during normal startup. Never seed publicly accessible p
 
 All addresses are fictional reserved `.example` addresses. Their password is **the `Seed:Password` value you chose locally**, never a cloud secret or a password embedded in distributed source.
 
-| Role | Email |
-|---|---|
-| Administrator | `admin@campusly.example` |
-| Organizer | `tech@campusly.example` |
-| Organizer | `community@campusly.example` |
-| Students | `student1@campusly.example` through `student4@campusly.example` |
+|Role|Email|
+|-|-|
+|Administrator|`admin@campusly.example`|
+|Organizer|`tech@campusly.example`|
+|Organizer|`community@campusly.example`|
+|Students|`student1@campusly.example` through `student4@campusly.example`|
 
 ### Start
 
@@ -179,26 +182,26 @@ Draft → PendingApproval → Published → Completed (administrator, after end)
 Draft / PendingApproval / Published / Rejected → Cancelled
 ```
 
-- Approval and publication are one administrator action; there is no separate `Approved` status.
-- Organizers cannot approve their own events.
-- Organizers cannot edit an event while it is under review.
-- An organizer's edit to a published event returns it to pending review, hiding it from public discovery until approved again.
-- Only published events appear in discovery.
-- Students can still open cancelled events they previously registered for.
-- Cancelling an event retains its registrations and displays the event cancellation on the student's dashboard.
-- Hard deletion is limited to drafts/rejected events with no registration history.
-- All input/output event dates are **UTC**; the UI labels this explicitly.
+* Approval and publication are one administrator action; there is no separate `Approved` status.
+* Organizers cannot approve their own events.
+* Organizers cannot edit an event while it is under review.
+* An organizer's edit to a published event returns it to pending review, hiding it from public discovery until approved again.
+* Only published events appear in discovery.
+* Students can still open cancelled events they previously registered for.
+* Cancelling an event retains its registrations and displays the event cancellation on the student's dashboard.
+* Hard deletion is limited to drafts/rejected events with no registration history.
+* All input/output event dates are **UTC**; the UI labels this explicitly.
 
 ### Registration and concurrency
 
 Registration closes when an event **starts** (a deliberately stricter policy than just checking its end). Cancellation is allowed before start, or for an event the organizer has cancelled. Re-registration reactivates the original cancelled row.
 
-- Unique SQL index on `(StudentId, EventId)`.
-- SQL Server transaction at `Serializable` isolation.
-- `UPDLOCK, HOLDLOCK` on the parent event row before checking or changing registrations.
-- Registration, cancellation, attendance and event capacity/status edits use the same parent-row locking order.
-- No process-local mutex or cached seat count.
-- Active seats include both Registered and Attended; Cancelled registrations release seats.
+* Unique SQL index on `(StudentId, EventId)`.
+* SQL Server transaction at `Serializable` isolation.
+* `UPDLOCK, HOLDLOCK` on the parent event row before checking or changing registrations.
+* Registration, cancellation, attendance and event capacity/status edits use the same parent-row locking order.
+* No process-local mutex or cached seat count.
+* Active seats include both Registered and Attended; Cancelled registrations release seats.
 
 See [database design](docs/erd.md), [architecture](docs/architecture.md) and [classes](docs/class-diagram.md).
 
@@ -214,28 +217,56 @@ dotnet test tests/Campusly.Tests/Campusly.Tests.csproj
 
 Business-rule tests use small storage test doubles—not an alternative runtime database. They cover registration success, duplicates, full/cancelled/ended/started/unpublished events, authorized and unauthorized cancellation, re-registration, attendance ownership, event creation/validation, event ownership, moderation, capacity reductions, and safe deletion.
 
-The SQL Server concurrency test is **skipped unless** `CAMPUSLY_TEST_SQLSERVER` is securely set to a **dedicated, migrated test database**. It creates isolated rows, races registrations for the last seat, and cleans up its own rows. Never point this setting at production.
+The SQL Server concurrency test is **skipped unless** `CAMPUSLY\_TEST\_SQLSERVER` is securely set to a **dedicated, migrated test database**. It creates isolated rows, races registrations for the last seat, and cleans up its own rows. Never point this setting at production.
 
 ```sh
-# Set CAMPUSLY_TEST_SQLSERVER securely outside source control first.
-dotnet test tests/Campusly.Tests/Campusly.Tests.csproj --filter FullyQualifiedName~SqlServerConcurrencyTests
+# Set CAMPUSLY\_TEST\_SQLSERVER securely outside source control first.
+dotnet test tests/Campusly.Tests/Campusly.Tests.csproj --filter FullyQualifiedName\~SqlServerConcurrencyTests
 ```
 
 See [acceptance workflow checklist](docs/acceptance.md). Unit tests do not prove that the full SQL-backed browser workflows work.
 
 ## Engineering diagrams
 
-- [Use cases](docs/use-cases.md)
-- [Entity relationship diagram](docs/erd.md)
-- [Class diagram](docs/class-diagram.md)
-- [Account registration/login sequence](docs/auth-sequence.md)
-- [Event registration sequence](docs/registration-sequence.md)
-- [System architecture](docs/architecture.md)
+* [Use cases](docs/use-cases.md)
+* [Entity relationship diagram](docs/erd.md)
+* [Class diagram](docs/class-diagram.md)
+* [Account registration/login sequence](docs/auth-sequence.md)
+* [Event registration sequence](docs/registration-sequence.md)
+* [System architecture](docs/architecture.md)
 
 ## Screenshots
 
-Capture the landing page, event discovery/details, all three dashboards, moderation and attendee screens **after connecting SQL Server**. Do not label screenshots of empty setup states as verified live database workflows. Generated screenshots belong in ignored `generated-artifacts/`, not Git.
+### Landing Page
+![Campusly Landing Page](docs/screenshots/landing-page.png)
 
+### Event Discovery
+![Event Discovery](docs/screenshots/event-discovery.png)
+
+### Event Details
+![Event Details](docs/screenshots/event-details.png)
+
+### Student Dashboard
+![Student Dashboard](docs/screenshots/student-dashboard.png)
+
+### Organizer Dashboard
+![Create Event](docs/screenshots/create-event.png)
+![Organizer Events](docs/screenshots/organizer-events.png)
+
+### Attendees
+![Attendees List](docs/screenshots/attendees.png)
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Event Moderation
+![Event Moderation](docs/screenshots/event-moderation.png)
+
+### User Management
+![User Management](docs/screenshots/user-management.png)
+
+### Category Management
+![Category Management](docs/screenshots/category-management.png)
 ## Optional local release build
 
 Cloud deployment is not required. To create a local Release build:
@@ -244,7 +275,7 @@ Cloud deployment is not required. To create a local Release build:
 dotnet build Campusly.sln -c Release
 ```
 
-No database migration or seed command runs automatically during normal startup. Downloaded source excludes `bin`, `obj`, `node_modules`, `.git`, `.vs`, publish output, caches, and local secret files.
+No database migration or seed command runs automatically during normal startup. Downloaded source excludes `bin`, `obj`, `node\_modules`, `.git`, `.vs`, publish output, caches, and local secret files.
 
 ## Team Git workflow
 
@@ -264,10 +295,11 @@ Build outputs, test results, local settings and generated artifacts are ignored.
 
 ## Known limitations and honest verification status
 
-- SQL Server-backed workflows must be tested on Windows against the local SQL Express instance. The Replit checks do not establish that the user's Windows service, account permissions, or database connectivity work.
-- Password reset emails, email verification delivery, waitlists, payments, calendar integrations and automated notifications are outside this MVP.
-- Event image selection uses a bundled campus photo library, not arbitrary uploads. Images are AI-generated campus scenes, not photos of identifiable real students.
-- Lists are suitable for a capstone dataset; server-side pagination and large-dataset tuning are not implemented.
-- Event completion is an explicit administrator action, not a background scheduled job.
-- Published events edited by organizers are temporarily hidden during re-review; registered students can still access their registration history.
-- Default seed accounts share an operator-supplied password for local team demonstrations only. Use real individually provisioned accounts in production.
+* SQL Server-backed workflows must be tested on Windows against the local SQL Express instance. The Replit checks do not establish that the user's Windows service, account permissions, or database connectivity work.
+* Password reset emails, email verification delivery, waitlists, payments, calendar integrations and automated notifications are outside this MVP.
+* Event image selection uses a bundled campus photo library, not arbitrary uploads. Images are AI-generated campus scenes, not photos of identifiable real students.
+* Lists are suitable for a capstone dataset; server-side pagination and large-dataset tuning are not implemented.
+* Event completion is an explicit administrator action, not a background scheduled job.
+* Published events edited by organizers are temporarily hidden during re-review; registered students can still access their registration history.
+* Default seed accounts share an operator-supplied password for local team demonstrations only. Use real individually provisioned accounts in production.
+
