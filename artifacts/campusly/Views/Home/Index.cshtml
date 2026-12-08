@@ -1,6 +1,16 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IWebHostEnvironment HostEnvironment
 @model DiscoveryViewModel
 @{
     ViewData["Title"] = "Discover campus life";
+    bool isSignedIn = SignInManager.IsSignedIn(User);
+    bool isAdmin = isSignedIn && User.IsInRole(Roles.Administrator);
+    bool isOrganizer = isSignedIn && !isAdmin && User.IsInRole(Roles.Organizer);
+    bool isStudent = isSignedIn && !isAdmin && !isOrganizer && User.IsInRole(Roles.Student);
+    bool showStudentHowItWorks = !isOrganizer;
+    bool showOrganizerHowItWorks = !isStudent;
+    bool isDevelopment = HostEnvironment.IsDevelopment();
+
     var featured = Model.Events.Take(6).ToList();
     var lead = featured.FirstOrDefault();
     var rest = featured.Skip(1).ToList();
@@ -74,13 +84,26 @@
 @if (!Model.DatabaseReady)
 {
     <div class="container">
-        <aside class="setup-notice" role="status">
-            <i class="bi bi-database-exclamation" aria-hidden="true"></i>
-            <div>
-                <strong>Database not connected yet.</strong>
-                <p>Run Campusly on your Windows laptop with your local SQL Server Express instance. Configure <code>appsettings.Development.json</code> or local .NET User Secrets, then apply migrations and seed data. No cloud database or Replit credentials are required. <a asp-controller="Home" asp-action="Setup">View local setup instructions →</a></p>
-            </div>
-        </aside>
+        @if (isDevelopment)
+        {
+            <aside class="setup-notice" role="status">
+                <i class="bi bi-database-exclamation" aria-hidden="true"></i>
+                <div>
+                    <strong>Database not connected yet.</strong>
+                    <p>Run Campusly on your Windows laptop with your local SQL Server Express instance. Configure <code>appsettings.Development.json</code> or local .NET User Secrets, then apply migrations and seed data. No cloud database or Replit credentials are required. <a asp-controller="Home" asp-action="Setup">View local setup instructions →</a></p>
+                </div>
+            </aside>
+        }
+        else
+        {
+            <aside class="setup-notice" role="status">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <div>
+                    <strong>Service temporarily unavailable.</strong>
+                    <p>Events and account features are temporarily unavailable while we restore our connection. Please check back shortly.</p>
+                </div>
+            </aside>
+        }
     </div>
 }
 
@@ -99,8 +122,23 @@
             <div class="empty-state reveal">
                 <div class="empty-art" aria-hidden="true"><i class="bi bi-calendar4-week"></i></div>
                 <h3>No published events yet</h3>
-                <p>@(Model.DatabaseReady ? "The calendar is wide open. Organizers can publish the first event and it will show up right here." : "Events will appear here once the database is connected.")</p>
-                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Become an early member</a>
+                <p>@(Model.DatabaseReady ? "The calendar is wide open. Organizers can publish the first event and it will show up right here." : isDevelopment ? "Events will appear here once the database is connected." : "Events will appear here once service is restored.")</p>
+                @if (isOrganizer)
+                {
+                    <a class="btn btn-primary" asp-controller="Organizer" asp-action="Create">Create an event</a>
+                }
+                else if (isAdmin)
+                {
+                    <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Go to admin dashboard</a>
+                }
+                else if (isSignedIn)
+                {
+                    <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Index">Go to dashboard</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Become an early member</a>
+                }
             </div>
         }
         else
@@ -193,40 +231,60 @@
             <h2 id="how-title" class="section-title">From &ldquo;what&rsquo;s on?&rdquo; to front row in three steps.</h2>
             <p class="muted">No group chat archaeology. No screenshots of posters. Just campus, organized.</p>
             <div class="tabs" role="tablist" aria-label="Who are you?">
-                <button role="tab" id="tab-s" aria-selected="true" aria-controls="panel-s" data-tab>I&rsquo;m a student</button>
-                <button role="tab" id="tab-o" aria-selected="false" aria-controls="panel-o" tabindex="-1" data-tab>I organize events</button>
+                @if (showStudentHowItWorks)
+                {
+                    <button role="tab" id="tab-s" aria-selected="true" aria-controls="panel-s" data-tab>I&rsquo;m a student</button>
+                }
+                @if (showOrganizerHowItWorks)
+                {
+                    <button role="tab"
+                            id="tab-o"
+                            aria-selected="@(showStudentHowItWorks ? "false" : "true")"
+                            aria-controls="panel-o"
+                            tabindex="@(showStudentHowItWorks ? "-1" : null)"
+                            data-tab>I organize events</button>
+                }
             </div>
         </div>
         <div>
-            <ol class="steps" id="panel-s" role="tabpanel" aria-labelledby="tab-s">
-                <li class="step reveal"><span class="step-n">01</span><div><h3>Make your account</h3><p>Sign up with your email in under a minute. Your profile keeps every seat you have saved.</p></div></li>
-                <li class="step reveal" style="--d:80ms"><span class="step-n">02</span><div><h3>Explore what&rsquo;s on</h3><p>Search by keyword, filter by category or date, and hide anything already full.</p></div></li>
-                <li class="step reveal" style="--d:160ms"><span class="step-n">03</span><div><h3>Register and show up</h3><p>Grab a seat in one tap. Plans changed? Cancel and free it for someone else.</p></div></li>
-            </ol>
-            <ol class="steps" id="panel-o" role="tabpanel" aria-labelledby="tab-o" hidden>
-                <li class="step"><span class="step-n">01</span><div><h3>Draft your event</h3><p>Title, venue, capacity, timing and a cover image. Save it whenever you are ready.</p></div></li>
-                <li class="step"><span class="step-n">02</span><div><h3>Submit for approval</h3><p>Campus admins review it so the calendar stays trustworthy for everyone.</p></div></li>
-                <li class="step"><span class="step-n">03</span><div><h3>Watch seats fill</h3><p>Track registrations live from your dashboard and mark attendance on the day.</p></div></li>
-            </ol>
+            @if (showStudentHowItWorks)
+            {
+                <ol class="steps" id="panel-s" role="tabpanel" aria-labelledby="tab-s">
+                    <li class="step reveal"><span class="step-n">01</span><div><h3>Make your account</h3><p>Sign up with your email in under a minute. Your profile keeps every seat you have saved.</p></div></li>
+                    <li class="step reveal" style="--d:80ms"><span class="step-n">02</span><div><h3>Explore what&rsquo;s on</h3><p>Search by keyword, filter by category or date, and hide anything already full.</p></div></li>
+                    <li class="step reveal" style="--d:160ms"><span class="step-n">03</span><div><h3>Register and show up</h3><p>Grab a seat in one tap. Plans changed? Cancel and free it for someone else.</p></div></li>
+                </ol>
+            }
+            @if (showOrganizerHowItWorks)
+            {
+                <ol class="steps" id="panel-o" role="tabpanel" aria-labelledby="tab-o" hidden="@(showStudentHowItWorks ? "hidden" : null)">
+                    <li class="step"><span class="step-n">01</span><div><h3>Draft your event</h3><p>Title, venue, capacity, timing and a cover image. Save it whenever you are ready.</p></div></li>
+                    <li class="step"><span class="step-n">02</span><div><h3>Submit for approval</h3><p>Campus admins review it so the calendar stays trustworthy for everyone.</p></div></li>
+                    <li class="step"><span class="step-n">03</span><div><h3>Watch seats fill</h3><p>Track registrations live from your dashboard and mark attendance on the day.</p></div></li>
+                </ol>
+            }
         </div>
     </div>
 </section>
 
-<section class="section">
-    <div class="container">
-        <div class="cta reveal">
-            <div class="cta-copy">
-                <h2>Your people are already planning something.</h2>
-                <p>Join Campusly to save seats, follow what is new, and never hear about the good event the day after.</p>
-                <div class="cta-actions">
-                    <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Create your free account</a>
-                    <a class="btn btn-outline-light btn-lg" asp-controller="Events" asp-action="Index">Browse events first</a>
+@if (!isSignedIn)
+{
+    <section class="section">
+        <div class="container">
+            <div class="cta reveal">
+                <div class="cta-copy">
+                    <h2>Your people are already planning something.</h2>
+                    <p>Join Campusly to save seats, follow what is new, and never hear about the good event the day after.</p>
+                    <div class="cta-actions">
+                        <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Create your free account</a>
+                        <a class="btn btn-outline-light btn-lg" asp-controller="Events" asp-action="Index">Browse events first</a>
+                    </div>
+                </div>
+                <div class="cta-photos" aria-hidden="true">
+                    <img src="@Url.Content("~/images/sports.jpg")" alt="" loading="lazy" />
+                    <img src="@Url.Content("~/images/community.jpg")" alt="" loading="lazy" />
                 </div>
             </div>
-            <div class="cta-photos" aria-hidden="true">
-                <img src="@Url.Content("~/images/sports.jpg")" alt="" loading="lazy" />
-                <img src="@Url.Content("~/images/community.jpg")" alt="" loading="lazy" />
-            </div>
         </div>
-    </div>
-</section>
+    </section>
+}

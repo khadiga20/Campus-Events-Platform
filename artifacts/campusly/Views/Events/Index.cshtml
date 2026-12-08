@@ -1,5 +1,9 @@
+@inject IWebHostEnvironment HostEnvironment
 @model DiscoveryViewModel
-@{ ViewData["Title"] = "Discover events"; }
+@{
+    ViewData["Title"] = "Discover events";
+    bool isDevelopment = HostEnvironment.IsDevelopment();
+}
 <section class="page"><div class="container">
     <header class="page-header"><span class="eyebrow">FIND YOUR NEXT THING</span><h1 class="page-title">Good things happen<br />outside the classroom.</h1><p class="page-sub">Find an event that feels like you. All event times are UTC.</p></header>
     <form asp-action="Index" method="get" class="filter-bar form">
@@ -12,15 +16,22 @@
     </form>
     @if (!Model.DatabaseReady)
     {
-        <div class="alert alert-info" role="status"><i class="bi bi-database"></i><span>Live events are not available until SQL Server is configured. <a asp-controller="Home" asp-action="Setup">View setup instructions</a>.</span></div>
+        if (isDevelopment)
+        {
+            <div class="alert alert-info" role="status"><i class="bi bi-database"></i><span>Live events are not available until SQL Server is configured. <a asp-controller="Home" asp-action="Setup">View setup instructions</a>.</span></div>
+        }
+        else
+        {
+            <div class="alert alert-info" role="status"><i class="bi bi-exclamation-circle"></i><span>Live events are temporarily unavailable. Please check back shortly.</span></div>
+        }
     }
-    <div class="page-actions"><p class="text-muted">@(Model.DatabaseReady ? $"{Model.Events.Count} events found" : "Waiting for a database connection")</p><a asp-controller="Home" asp-action="Index">Back to campus home →</a></div>
+    <div class="page-actions"><p class="text-muted">@(Model.DatabaseReady ? $"{Model.Events.Count} events found" : isDevelopment ? "Waiting for a database connection" : "Service temporarily unavailable")</p><a asp-controller="Home" asp-action="Index">Back to campus home →</a></div>
     @if (Model.Events.Count > 0)
     {
         <div class="event-grid">@foreach (var item in Model.Events) { <partial name="_EventCard" model="item" /> }</div>
     }
     else
     {
-        <div class="empty-state"><div class="empty-art"><i class="bi bi-calendar2-heart"></i></div><h3>@(Model.DatabaseReady ? "No events match just yet." : "Your campus calendar starts here.")</h3><p>@(Model.DatabaseReady ? "Try a different date, category or search term." : "Once SQL Server is connected, published events will appear here.")</p><a asp-action="Index" class="btn btn-primary">Clear filters</a></div>
+        <div class="empty-state"><div class="empty-art"><i class="bi bi-calendar2-heart"></i></div><h3>@(Model.DatabaseReady ? "No events match just yet." : "Your campus calendar starts here.")</h3><p>@(Model.DatabaseReady ? "Try a different date, category or search term." : isDevelopment ? "Once SQL Server is connected, published events will appear here." : "Published events will appear here once service is restored.")</p><a asp-action="Index" class="btn btn-primary">Clear filters</a></div>
     }
 </div></section>

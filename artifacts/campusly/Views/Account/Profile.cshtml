@@ -93,17 +93,26 @@
                 </div>
 
                 <div class="profile-upload edit-only" hidden>
-                    <label asp-for="ProfileImage">Profile picture</label>
+                    <div class="profile-upload-box">
+                        <div class="profile-upload-icon" aria-hidden="true">
+                            <i class="bi bi-camera"></i>
+                        </div>
 
-                    <input asp-for="ProfileImage"
-                           type="file"
-                           accept=".jpg,.jpeg,.png,.webp" />
+                        <div class="profile-upload-content field">
+                            <label asp-for="ProfileImage">Profile picture</label>
 
-                    <span class="hint">
-                        JPG, PNG or WEBP — maximum size 2 MB
-                    </span>
+                            <input asp-for="ProfileImage"
+                                   type="file"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   class="profile-file-input" />
 
-                    <span asp-validation-for="ProfileImage"></span>
+                            <span class="hint">
+                                JPG, PNG or WEBP — maximum size 2 MB
+                            </span>
+
+                            <span asp-validation-for="ProfileImage"></span>
+                        </div>
+                    </div>
                 </div>
 
             </section>
@@ -156,9 +165,14 @@
                     <button type="button"
                             class="btn btn-primary view-only"
                             id="editProfileBtn">
-                        <i class="bi bi-pencil-square"></i>
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
                         Edit Profile
                     </button>
+
+                    <span class="profile-edit-pill edit-only" hidden>
+                        <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                        Editing mode
+                    </span>
                 </div>
 
                 <!-- VIEW MODE -->
@@ -230,89 +244,127 @@
                 </div>
 
                 <!-- EDIT MODE -->
-                <div class="edit-only" id="profileEdit" hidden>
+                <div class="profile-edit-body edit-only" id="profileEdit" hidden>
 
-                    <div class="profile-fields">
+                    <div class="profile-edit-group">
+                        <h3 class="profile-group-title">Identity &amp; contact</h3>
 
-                        <div class="field">
-                            <label asp-for="FullName"></label>
-                            <input asp-for="FullName" />
-                            <span asp-validation-for="FullName"></span>
-                        </div>
+                        <div class="profile-fields">
 
-                        <div class="field">
-                            <label>Email address</label>
-                            <input value="@Model.Email" disabled />
-                            <span class="hint">
-                                Your sign-in email cannot be changed here.
-                            </span>
-                        </div>
-
-                        <div class="field">
-                            <label asp-for="PhoneNumber"></label>
-                            <input asp-for="PhoneNumber"
-                                   placeholder="+20 ..." />
-                            <span asp-validation-for="PhoneNumber"></span>
-                        </div>
-
-                        @if (isStudent || isOrganizer)
-                        {
-                            <div class="field">
-                                <label asp-for="University"></label>
-                                <input asp-for="University"
-                                       placeholder="Your university" />
-                                <span asp-validation-for="University"></span>
+                            <div class="field @(isStudent || isOrganizer ? "field-span-2" : "")">
+                                <label asp-for="FullName">
+                                    Full name <span class="required-mark" aria-hidden="true">*</span>
+                                </label>
+                                <input asp-for="FullName"
+                                       class="input"
+                                       autocomplete="name"
+                                       placeholder="Enter your full name" />
+                                <span asp-validation-for="FullName"></span>
                             </div>
 
                             <div class="field">
-                                <label asp-for="Faculty"></label>
-                                <input asp-for="Faculty"
-                                       placeholder="Your faculty" />
-                                <span asp-validation-for="Faculty"></span>
-                            </div>
-
-                            <div class="field">
-                                <label asp-for="Department"></label>
-                                <input asp-for="Department"
-                                       placeholder="Your department" />
-                                <span asp-validation-for="Department"></span>
-                            </div>
-                        }
-
-                        @if (isStudent)
-                        {
-                            <div class="field">
-                                <label asp-for="AcademicYear"></label>
-                                <input asp-for="AcademicYear"
-                                       placeholder="e.g. Fourth Year" />
-                                <span asp-validation-for="AcademicYear"></span>
-                            </div>
-                        }
-
-                        @if (isAdmin)
-                        {
-                            <div class="field">
-                                <label>Account role</label>
-                                <input value="Administrator" disabled />
+                                <label>Email address</label>
+                                <input type="email"
+                                       value="@Model.Email"
+                                       class="input"
+                                       disabled />
                                 <span class="hint">
-                                    Your administrator role is managed by the system.
+                                    Your sign-in email cannot be changed here.
                                 </span>
                             </div>
-                        }
 
+                            <div class="field">
+                                <label asp-for="PhoneNumber"></label>
+                                <input asp-for="PhoneNumber"
+                                       class="input"
+                                       autocomplete="tel"
+                                       placeholder="+20 10 ..." />
+                                <span asp-validation-for="PhoneNumber"></span>
+                            </div>
+
+                            @if (isAdmin)
+                            {
+                                <div class="field">
+                                    <label>Account role</label>
+                                    <input type="text"
+                                           value="Administrator"
+                                           class="input"
+                                           disabled />
+                                    <span class="hint">
+                                        Your administrator role is managed by the system.
+                                    </span>
+                                </div>
+                            }
+
+                        </div>
                     </div>
 
-                    <div class="field profile-bio-field">
-                        <label asp-for="Bio">
-                            @(isAdmin ? "About your role" : "About me")
-                        </label>
+                    @if (isStudent || isOrganizer)
+                    {
+                        <div class="profile-edit-group">
+                            <h3 class="profile-group-title">Academic information</h3>
 
-                        <textarea asp-for="Bio"
-                                  rows="4"
-                                  maxlength="500"
-                                  placeholder="@(isAdmin ? "Write a short introduction about yourself..." : "Write something about yourself...")"></textarea>
+                            <div class="profile-fields">
 
-                        <span asp-validation-for="Bio"></span>
+                                <div class="field">
+                                    <label asp-for="University"></label>
+                                    <input asp-for="University"
+                                           class="input"
+                                           placeholder="Your university" />
+                                    <span asp-validation-for="University"></span>
+                                </div>
+
+                                <div class="field">
+                                    <label asp-for="Faculty"></label>
+                                    <input asp-for="Faculty"
+                                           class="input"
+                                           placeholder="Your faculty" />
+                                    <span asp-validation-for="Faculty"></span>
+                                </div>
+
+                                <div class="field @(isOrganizer ? "field-span-2" : "")">
+                                    <label asp-for="Department"></label>
+                                    <input asp-for="Department"
+                                           class="input"
+                                           placeholder="Your department" />
+                                    <span asp-validation-for="Department"></span>
+                                </div>
+
+                                @if (isStudent)
+                                {
+                                    <div class="field">
+                                        <label asp-for="AcademicYear"></label>
+                                        <input asp-for="AcademicYear"
+                                               class="input"
+                                               placeholder="e.g. Fourth Year" />
+                                        <span asp-validation-for="AcademicYear"></span>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    }
+
+                    <div class="profile-edit-group">
+                        <h3 class="profile-group-title">@(isAdmin ? "Role summary" : "About you")</h3>
+
+                        <div class="field profile-bio-field">
+                            <label asp-for="Bio">
+                                @(isAdmin ? "About your role" : "About me")
+                            </label>
+
+                            <textarea asp-for="Bio"
+                                      rows="4"
+                                      maxlength="500"
+                                      class="textarea"
+                                      placeholder="@(isAdmin ? "Write a short introduction about yourself..." : "Write something about yourself...")"></textarea>
+
+                            <span class="hint">
+                                Share a short introduction with your campus community (up to 500 characters).
+                            </span>
+
+                            <span asp-validation-for="Bio"></span>
+                        </div>
                     </div>
 
                 </div>
@@ -328,15 +380,15 @@
                 <!-- Actions -->
                 <div class="profile-actions edit-only" id="profileActions" hidden>
 
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check2"></i>
-                        Save changes
-                    </button>
-
                     <button type="button"
                             class="btn btn-ghost"
                             id="cancelEditBtn">
                         Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2" aria-hidden="true"></i>
+                        Save changes
                     </button>
 
                 </div>
@@ -347,36 +399,5 @@
 
     </div>
 </section>
-
-<style>
-    .profile-display-value {
-        margin: 8px 0 0;
-        padding: 12px 14px;
-        min-height: 44px;
-        border: 1px solid var(--border-color, #e5e7eb);
-        border-radius: 10px;
-        background: var(--surface-color, #fff);
-        overflow-wrap: anywhere;
-    }
-
-    .profile-section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .profile-actions {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 24px;
-    }
-
-    [hidden] {
-        display: none !important;
-    }
-</style>
 
 
