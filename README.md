@@ -33,40 +33,76 @@ Campusly is a university events management platform built as a **DEPI Full-Stack
 - **Testing:** xUnit
 - **Architecture:** MVC, Services, Dependency Injection
 
+---
+
+## System Diagrams
+
+### 1. System Architecture
+![System Architecture](artifacts/campusly/docs/diagrams/system-architecture.png)
+
+### 2. Use Case Diagram
+![Use Case Diagram](artifacts/campusly/docs/diagrams/use-case.png)
+
+### 3. Entity Relationship Diagram (ERD)
+![Entity Relationship Diagram](artifacts/campusly/docs/diagrams/erd.png)
+
+### 4. Class Diagram
+![Class Diagram](artifacts/campusly/docs/diagrams/class-diagram.png)
+
+### 5. Login Sequence Diagram
+![Login Sequence Diagram](artifacts/campusly/docs/diagrams/login-sequence.png)
+
+### 6. Event Registration Sequence Diagram
+![Event Registration Sequence Diagram](artifacts/campusly/docs/diagrams/event-registration-sequence.png)
+
+### Diagram Source Files
+
+The original Mermaid source files and additional documentation are available in:
+
+[Diagrams Folder](artifacts/campusly/docs/diagrams/)
+
+[Physical ERD PDF](artifacts/campusly/docs/Campusly-Physical-ERD-Final.pdf)
+
+[Diagram Index](artifacts/campusly/docs/DIAGRAM-INDEX.txt)
+
+---
+
 ## Screenshots
 
 ### Landing Page
-![Landing Page](docs/screenshots/landing-page.png)
+![Landing Page](artifacts/campusly/docs/screenshots/landing-page.png)
 
 ### Event Discovery
-![Event Discovery](docs/screenshots/event-discovery.png)
+![Event Discovery](artifacts/campusly/docs/screenshots/event-discovery.png)
 
 ### Event Details
-![Event Details](docs/screenshots/event-details.png)
+![Event Details](artifacts/campusly/docs/screenshots/event-details.png)
 
 ### Student Dashboard
-![Student Dashboard](docs/screenshots/student-dashboard.png)
+![Student Dashboard](artifacts/campusly/docs/screenshots/student-dashboard.png)
 
 ### Organizer Events
-![Organizer Events](docs/screenshots/organizer-events.png)
+![Organizer Events](artifacts/campusly/docs/screenshots/organizer-events.png)
 
 ### Create Event
-![Create Event](docs/screenshots/create-event.png)
+![Create Event](artifacts/campusly/docs/screenshots/create-event.png)
 
 ### Attendees
-![Attendees](docs/screenshots/attendees.png)
+![Attendees](artifacts/campusly/docs/screenshots/attendees.png)
 
 ### Admin Dashboard
-![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+![Admin Dashboard](artifacts/campusly/docs/screenshots/admin-dashboard.png)
 
 ### Event Moderation
-![Event Moderation](docs/screenshots/event-moderation.png)
+![Event Moderation](artifacts/campusly/docs/screenshots/event-moderation.png)
 
 ### User Management
-![User Management](docs/screenshots/user-management.png)
+![User Management](artifacts/campusly/docs/screenshots/user-management.png)
 
 ### Category Management
-![Category Management](docs/screenshots/category-management.png)
+![Category Management](artifacts/campusly/docs/screenshots/category-management.png)
+
+---
 
 ## Getting Started
 
@@ -104,27 +140,33 @@ dotnet test tests/Campusly.Tests/Campusly.Tests.csproj
 
 ## Documentation
 
-The `docs/` folder contains the system diagrams and project documentation, including:
+The `artifacts/campusly/docs/` folder contains:
 - Use Case Diagram
 - Entity Relationship Diagram (ERD)
 - Class Diagram
-- Sequence Diagrams
+- Login Sequence Diagram
+- Event Registration Sequence Diagram
 - System Architecture Diagram
+- Application screenshots
+- Mermaid source files
 
 ## Project Structure
 
 ```text
 Campusly/
-├── artifacts/campusly/
-│   ├── Controllers/
-│   ├── Models/
-│   ├── ViewModels/
-│   ├── Services/
-│   ├── Data/
-│   ├── Views/
-│   └── wwwroot/
+├── artifacts/
+│   └── campusly/
+│       ├── Controllers/
+│       ├── Models/
+│       ├── ViewModels/
+│       ├── Services/
+│       ├── Data/
+│       ├── Views/
+│       ├── wwwroot/
+│       └── docs/
+│           ├── diagrams/
+│           └── screenshots/
 ├── tests/
-├── docs/
 ├── Campusly.sln
 └── README.md
 ```
