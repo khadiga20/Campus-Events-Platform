@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor Student
+  participant View as Event Details View
+  participant EC as EventsController
+  participant RS as RegistrationService
+  participant Store as EfRegistrationStore
+  participant DB as SQL Server
+  Student->>View: Click Register
+  View->>EC: POST Register(eventId)
+  EC->>RS: RegisterAsync(eventId, currentUserId)
+  RS->>Store: WithEventLockAsync(eventId)
+  Store->>DB: Begin Serializable transaction + lock Event row
+  Store->>DB: Load Event and Registrations
+  DB-->>Store: Event data
+  Store->>RS: Execute registration rules
+  alt Missing / unpublished / started / duplicate / full
+    RS-->>Store: Failure result
+    Store-->>EC: Failure result (no save)
+    EC-->>Student: Show error message
+  else Valid registration
+    RS-->>Store: Success result; add or reactivate registration
+    Store->>DB: SaveChanges and commit
+    DB-->>Store: Commit successful
+    Store-->>EC: Success result
+    EC-->>Student: Show confirmation
+  end

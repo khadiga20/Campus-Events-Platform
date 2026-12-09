@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor User
+  participant Login as Login View
+  participant AC as AccountController
+  participant SM as SignInManager
+  participant UM as UserManager
+  participant DB as SQL Server
+  User->>Login: Enter email and password
+  Login->>AC: POST Login(LoginViewModel)
+  AC->>AC: Validate ModelState
+  alt Invalid input
+    AC-->>Login: Return validation errors
+  else Valid input
+    AC->>SM: PasswordSignInAsync(email, password, rememberMe, lockoutOnFailure)
+    SM->>UM: Find user and verify password
+    UM->>DB: Read Identity user record
+    DB-->>UM: User and password hash
+    UM-->>SM: Verification result
+    alt Success
+      SM-->>AC: Sign-in cookie created
+      AC-->>User: Redirect to safe return URL / dashboard
+    else Failure
+      SM-->>AC: Failed sign-in result
+      AC-->>Login: Show invalid credentials / lockout message
+    end
+  end

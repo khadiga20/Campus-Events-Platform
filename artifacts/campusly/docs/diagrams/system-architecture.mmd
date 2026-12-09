@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph Browser["Client / Presentation"]
+    UI["Browser: HTML, CSS, JavaScript, Razor Views"]
+  end
+  subgraph Web["ASP.NET Core MVC Application"]
+    MW["Middleware: Security Headers, Static Files, Routing"]
+    AUTH["ASP.NET Core Identity + Cookie Authentication + Authorization"]
+    CTRL["MVC Controllers: Account, Events, Organizer, Admin, Dashboard, Home"]
+    VM["ViewModels + Validation"]
+    SVC["Business Services: EventService, RegistrationService, DashboardService, DiscoveryService"]
+    REPO["Data Access: IEventRepository, IRegistrationStore, EF Stores"]
+  end
+  subgraph Persistence["Persistence"]
+    EF["Entity Framework Core / AppDbContext"]
+    SQL[("SQL Server")]
+  end
+  UI <--> MW
+  MW --> AUTH
+  AUTH --> CTRL
+  CTRL <--> VM
+  CTRL --> SVC
+  SVC --> REPO
+  REPO --> EF
+  EF <--> SQL
+  CTRL --> UI

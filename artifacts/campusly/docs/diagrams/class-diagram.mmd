@@ -1,0 +1,56 @@
+classDiagram
+  class ApplicationUser {
+    +string Id
+    +string FullName
+    +string Email
+    +string University
+    +string Faculty
+    +string Department
+    +string AcademicYear
+    +bool IsActive
+    +string RequestedRole
+    +OrganizerApprovalStatus ApprovalStatus
+  }
+  class Event {
+    +int Id
+    +string Title
+    +string Description
+    +DateTime StartDate
+    +DateTime EndDate
+    +string Venue
+    +int Capacity
+    +EventStatus Status
+    +int RemainingSeats
+  }
+  class Category {
+    +int Id
+    +string Name
+    +string Description
+    +bool IsActive
+  }
+  class EventRegistration {
+    +int Id
+    +string StudentId
+    +int EventId
+    +DateTime RegistrationDate
+    +RegistrationStatus Status
+  }
+  class EventService {
+    +CreateAsync()
+    +UpdateAsync()
+    +TransitionAsync()
+    +DeleteAsync()
+  }
+  class RegistrationService {
+    +RegisterAsync()
+    +CancelAsync()
+    +MarkAttendanceAsync()
+  }
+  class IEventRepository
+  class IRegistrationStore
+  ApplicationUser "1" --> "0..*" Event : organizes
+  Category "1" --> "0..*" Event : categorizes
+  ApplicationUser "1" --> "0..*" EventRegistration : student
+  Event "1" --> "0..*" EventRegistration : registrations
+  EventService --> IEventRepository
+  RegistrationService --> IRegistrationStore

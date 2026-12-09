@@ -1,0 +1,11 @@
+Campusly diagrams — DEPI delivery set
+
+1. Physical ERD: Campusly-Physical-ERD-Final.pdf (provided final PDF)
+2. Use Case: diagrams/use-case.png
+3. Class Diagram: diagrams/class-diagram.png
+4. Login Sequence: diagrams/login-sequence.png
+5. Event Registration Sequence: diagrams/event-registration-sequence.png
+6. System Architecture: diagrams/system-architecture.png
+
+Editable Mermaid source for diagrams 2–6 is stored beside each PNG as .mmd.
+Read README.md for implementation notes and ERD verification caveat.

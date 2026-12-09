@@ -1,0 +1,19 @@
+flowchart LR
+  Student([Student]) --> Browse[Browse and search events]
+  Student --> Details[View event details]
+  Student --> Register[Register for event]
+  Student --> Cancel[Cancel registration]
+  Student --> Profile[Manage profile]
+  Organizer([Organizer]) --> Create[Create event]
+  Organizer --> Edit[Edit own event]
+  Organizer --> Submit[Submit event for approval]
+  Organizer --> Attendees[View attendees]
+  Organizer --> Attendance[Mark attendance]
+  Organizer --> CancelEvent[Cancel own event]
+  Admin([Administrator]) --> Users[Manage users and roles]
+  Admin --> OrganizerReq[Approve or reject organizer requests]
+  Admin --> Moderation[Approve or reject events]
+  Admin --> Categories[Manage categories]
+  Admin --> AllEvents[Oversee events]
+  Register -.-> Rules{Published, future, capacity available, not duplicated}
+  Rules --> Register

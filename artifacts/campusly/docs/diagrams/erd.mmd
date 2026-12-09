@@ -1,0 +1,113 @@
+﻿erDiagram
+    AspNetUsers {
+        string Id PK
+        string FullName
+        string ProfileImagePath
+        bool IsActive
+        datetime CreatedAt
+        string University
+        string Faculty
+        string Department
+        string AcademicYear
+        string Bio
+        string RequestedRole
+        string ApprovalStatus
+        string UserName
+        string NormalizedUserName
+        string Email
+        string NormalizedEmail
+        bool EmailConfirmed
+        string PasswordHash
+        string SecurityStamp
+        string ConcurrencyStamp
+        string PhoneNumber
+        bool PhoneNumberConfirmed
+        bool TwoFactorEnabled
+        datetime LockoutEnd
+        bool LockoutEnabled
+        int AccessFailedCount
+    }
+
+    AspNetRoles {
+        string Id PK
+        string Name
+        string NormalizedName UK
+        string ConcurrencyStamp
+    }
+
+    Categories {
+        int Id PK
+        string Name UK
+        string Description
+        bool IsActive
+    }
+
+    Events {
+        int Id PK
+        string Title
+        string Description
+        string ShortDescription
+        string ImagePath
+        datetime StartDate
+        datetime EndDate
+        string Venue
+        int Capacity
+        string Status
+        datetime CreatedAt
+        datetime UpdatedAt
+        string OrganizerId FK
+        int CategoryId FK
+    }
+
+    Registrations {
+        int Id PK
+        string StudentId FK
+        int EventId FK
+        datetime RegistrationDate
+        string Status
+    }
+
+    AspNetRoleClaims {
+        int Id PK
+        string RoleId FK
+        string ClaimType
+        string ClaimValue
+    }
+
+    AspNetUserClaims {
+        int Id PK
+        string UserId FK
+        string ClaimType
+        string ClaimValue
+    }
+
+    AspNetUserLogins {
+        string LoginProvider PK
+        string ProviderKey PK
+        string ProviderDisplayName
+        string UserId FK
+    }
+
+    AspNetUserRoles {
+        string UserId PK, FK
+        string RoleId PK, FK
+    }
+
+    AspNetUserTokens {
+        string UserId PK, FK
+        string LoginProvider PK
+        string Name PK
+        string Value
+    }
+
+    AspNetUsers ||--o{ Events : organizes
+    Categories ||--o{ Events : categorizes
+    AspNetUsers ||--o{ Registrations : makes
+    Events ||--o{ Registrations : receives
+
+    AspNetRoles ||--o{ AspNetRoleClaims : has
+    AspNetUsers ||--o{ AspNetUserClaims : has
+    AspNetUsers ||--o{ AspNetUserLogins : has
+    AspNetUsers ||--o{ AspNetUserRoles : assigned
+    AspNetRoles ||--o{ AspNetUserRoles : contains
+    AspNetUsers ||--o{ AspNetUserTokens : owns
